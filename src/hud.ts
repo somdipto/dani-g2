@@ -87,7 +87,7 @@ export function hudScene(s: State, cur: HudCursor = {}): HudScene {
             ...base,
             header: `${s.label} · ${s.current + 1}/${visible(s).length}`,
             position: `${s.current + 1}/${visible(s).length}`,
-            title: item.title.toUpperCase().slice(0, 20),
+            title: item.title.toUpperCase().slice(0, 26),
             lines: [
               `from ${item.from.slice(0, 24)}`,
               ...(item.context ? [`they: ${item.context.slice(0, 38)}`] : []),
