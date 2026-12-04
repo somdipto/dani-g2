@@ -13,7 +13,6 @@ import {
   type EvenAppBridge,
   type EvenHubEvent,
 } from '@evenrealities/even_hub_sdk';
-import type { Input } from './store';
 import type { Page } from './view';
 
 /** Builds the SDK containers for a page. Pure, so tests can validate every screen against the SDK's own rules. */
@@ -112,21 +111,18 @@ export class GlassesView {
 }
 
 /**
- * Maps SDK events to app input. A click can arrive with no eventType (protobuf default 0),
- * so a missing type is treated as a click.
+ * Maps SDK events to raw temple gestures. A click can arrive with no eventType
+ * (protobuf default 0), so a missing type is treated as a click.
  */
-export function toInput(event: EvenHubEvent): Input | undefined {
-  if (event.menuItemClickEvent) {
-    const id = event.menuItemClickEvent.itemID;
-    return typeof id === 'number' ? { type: 'menu', id } : undefined;
-  }
+export function toGesture(event: EvenHubEvent): 'click' | 'double' | 'long' | 'up' | 'down' | undefined {
   const inner = event.listEvent ?? event.textEvent ?? event.sysEvent;
   if (!inner) return undefined;
   const type = inner.eventType ?? OsEventTypeList.CLICK_EVENT;
-  const index = 'currentSelectItemIndex' in inner ? (inner.currentSelectItemIndex ?? 0) : 0;
-  if (type === OsEventTypeList.CLICK_EVENT) return { type: 'click', index };
-  if (type === OsEventTypeList.DOUBLE_CLICK_EVENT) return { type: 'back' };
-  // Press start fires once per long-press, at the hold threshold, so one press moves the notch exactly one stop.
-  if (type === OsEventTypeList.LONG_PRESS_EVENT) return { type: 'cycle' };
+  if (type === OsEventTypeList.CLICK_EVENT) return 'click';
+  if (type === OsEventTypeList.SCROLL_TOP_EVENT) return 'up';
+  if (type === OsEventTypeList.SCROLL_BOTTOM_EVENT) return 'down';
+  if (type === OsEventTypeList.DOUBLE_CLICK_EVENT) return 'double';
+  // Press start fires once per long-press, at the hold threshold, so one press moves the dial exactly one stop.
+  if (type === OsEventTypeList.LONG_PRESS_EVENT) return 'long';
   return undefined;
 }

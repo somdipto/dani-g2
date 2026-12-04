@@ -10,7 +10,8 @@ interface Step { expect: Screen | 'receipt'; caption: string; actions: string[];
 
 /**
  * Replays demo/flow.json (the same file scripts/demo.mjs plays against the real simulator) through the app's
- * controller, with a list-selection model like the glasses: "down" moves the highlight, any screen change resets it.
+ * controller, using the same gesture mapping the glasses driver uses: click = confirm the highlighted row,
+ * double_click = move the highlight (off the end = back), long_press/up/down = turn the dial.
  * It checks the screen reached after each step, so the video script cannot drift from the app.
  */
 describe('demo script', () => {
@@ -28,14 +29,14 @@ describe('demo script', () => {
     );
     await app.start();
     expect(app.state.pending).toHaveLength(6);
-    let highlight = 0;
     for (const step of flow) {
       for (const action of step.actions) {
-        const before = app.state.screen;
-        if (action === 'down') highlight++;
-        else if (action === 'long_press') await app.handle({ type: 'cycle' });
-        else await app.handle({ type: 'click', index: highlight });
-        if (app.state.screen !== before) highlight = 0;
+        if (action === 'click') await app.handleRaw('click');
+        else if (action === 'double_click') await app.handleRaw('double');
+        else if (action === 'long_press') await app.handleRaw('long');
+        else if (action === 'down') await app.handleRaw('down');
+        else if (action === 'up') await app.handleRaw('up');
+        else throw new Error(`unknown action ${action}`);
       }
       const label = step.expect === 'receipt' ? 'receipt' : step.expect;
       expect(app.state.screen, `after "${step.name}"`).toBe(label);

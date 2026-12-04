@@ -4,6 +4,7 @@ import { containersFor } from '../src/glasses';
 import type { ActionItem } from '../src/model';
 import { initialState, offlineState, reduce, type State } from '../src/store';
 import { render } from '../src/view';
+import { hudScene } from '../src/hud';
 
 const long = 'word '.repeat(80);
 const items: ActionItem[] = [
@@ -34,7 +35,7 @@ function screens(): [string, State][] {
 describe('every screen is accepted by the Even Hub SDK validator', () => {
   for (const [name, state] of screens()) {
     it(name, () => {
-      const result = validateEvenHubPageContainer(containersFor(render(state)) as never);
+      const result = validateEvenHubPageContainer(containersFor(render(state, {}, ['AAAA', 'BBBB', 'CCCC', 'DDDD'])) as never);
       expect(result.valid, result.valid ? '' : formatEvenHubPageContainerValidationError(result)).toBe(true);
     });
   }
@@ -51,12 +52,12 @@ describe('every screen is accepted by the Even Hub SDK validator', () => {
     }
   });
 
-  it('lists never exceed 20 rows and detail menus carry the voice entry only when voice is on', () => {
-    const many = Array.from({ length: 30 }, (_, i) => ({ id: `i${i}`, title: `T${i}`, from: 'F', draft: 'D' }));
-    const q = reduce(initialState('LIVE', many.slice(0, 20), [], true), { type: 'click', index: 0 });
-    expect(render(q).list!.items).toHaveLength(20);
+  it('the queue shows at most three rows and the action row carries the voice entry only when voice is on', () => {
+    const many = Array.from({ length: 6 }, (_, i) => ({ id: `i${i}`, title: `T${i}`, from: 'F', draft: 'D' }));
+    const q = reduce(initialState('LIVE', many, [], true), { type: 'click', index: 0 });
+    expect(hudScene(q).lines).toHaveLength(3);
     const detail = reduce(q, { type: 'click', index: 0 });
-    expect(render(detail).menu!.map((m) => m.name)).toEqual(['Approve', 'Skip', 'Reject', 'Reply by voice']);
-    expect(render({ ...detail, voice: false }).menu!.map((m) => m.name)).toEqual(['Approve', 'Skip', 'Reject']);
+    expect(hudScene(detail).actions).toEqual(['APPROVE', 'SKIP', 'REJECT', 'REPLY BY VOICE']);
+    expect(hudScene({ ...detail, voice: false }).actions).toEqual(['APPROVE', 'SKIP', 'REJECT']);
   });
 });

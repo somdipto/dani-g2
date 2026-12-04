@@ -22,8 +22,8 @@ export type Input =
   | { type: 'click'; index: number }
   | { type: 'back' }
   | { type: 'menu'; id: number }
-  /** Long-press: move the notch rail selection to the next source that has pending items. */
-  | { type: 'cycle' };
+  /** Move the dial selection to the next source with pending items ('next') or the previous one ('prev'). */
+  | { type: 'cycle'; dir?: 'next' | 'prev' };
 
 export const MENU = { approve: 1, skip: 2, reject: 3, voice: 4 } as const;
 export const DETAIL_ACTIONS = ['Approve', 'Skip', 'Reject'] as const;
@@ -70,6 +70,15 @@ export function nextFilter(s: State): string | undefined {
   return present.find((a) => (RAIL_APPS as readonly string[]).indexOf(a) > i);
 }
 
+/** Previous notch selection: the app before the current one in rail order; before the first one, back to ALL. */
+export function prevFilter(s: State): string | undefined {
+  const present = RAIL_APPS.filter((a) => s.pending.some((i) => i.app === a));
+  if (!present.length) return undefined;
+  if (s.filter === undefined) return present.at(-1);
+  const i = (RAIL_APPS as readonly string[]).indexOf(s.filter);
+  return [...present].reverse().find((a) => (RAIL_APPS as readonly string[]).indexOf(a) < i);
+}
+
 function settle(s: State, outcome: Outcome, ref: string, now: Date): State {
   const item = openItem(s);
   if (!item) return s;
@@ -92,14 +101,14 @@ export function reduce(s: State, input: Input, now = new Date()): State {
     case 'offline':
       return s; // the controller reloads on click
     case 'brief':
-      if (input.type === 'cycle') return { ...s, filter: nextFilter(s), current: 0 };
+      if (input.type === 'cycle') return { ...s, filter: (input.dir === 'prev' ? prevFilter : nextFilter)(s), current: 0 };
       if (input.type === 'click') {
         if (input.index === 0) return { ...s, screen: s.pending.length ? 'queue' : 'brief' };
         if (input.index === 1) return { ...s, screen: 'receipts' };
       }
       return s; // index 2 is Refresh, handled by the controller
     case 'queue':
-      if (input.type === 'cycle') return { ...s, filter: nextFilter(s), current: 0 };
+      if (input.type === 'cycle') return { ...s, filter: (input.dir === 'prev' ? prevFilter : nextFilter)(s), current: 0 };
       if (input.type === 'back') return { ...s, screen: 'brief' };
       if (input.type === 'click' && visible(s)[input.index]) return { ...s, current: input.index, screen: 'detail' };
       return s;
