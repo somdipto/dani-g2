@@ -123,7 +123,7 @@ export function hudScene(s: State, cur: HudCursor = {}): HudScene {
         title: 'RECEIPTS',
         lines: s.receipts.length ? [] : ['nothing yet'],
         actions: ['BACK'],
-        receiptRows: s.receipts.slice(-3).map((r) => ({ outcome: r.outcome, title: r.title.toLowerCase().slice(0, 24) })),
+        receiptRows: s.receipts.slice(-3).map((r) => ({ outcome: r.outcome, title: clipWords(r.title.toLowerCase(), 24) })),
       };
     default:
       return { ...base, header: s.label, title: 'DANI', lines: [], actions: [] };
@@ -381,4 +381,15 @@ export function encodeTiles(b: Buf): string[] {
     tiles.push(t.toDataURL('image/png').split(',')[1]!);
   }
   return tiles;
+}
+
+/** Cut at a word boundary so a long title never ends mid-word. */
+function clipWords(t: string, max: number): string {
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const i = cut.lastIndexOf(' ');
+  let out = i > 8 ? cut.slice(0, i) : cut;
+  const open = out.lastIndexOf('(');
+  if (open > 8 && out.indexOf(')', open) < 0) out = out.slice(0, open).trimEnd();
+  return out;
 }
