@@ -52,11 +52,11 @@ describe('every screen is accepted by the Even Hub SDK validator', () => {
     }
   });
 
-  it('the queue shows at most three rows and the action row carries the voice entry only when voice is on', () => {
+  it('the queue shows at most four rows and the action row carries the voice entry only when voice is on', () => {
     const many = Array.from({ length: 6 }, (_, i) => ({ id: `i${i}`, title: `T${i}`, from: 'F', draft: 'D' }));
     const q = reduce(initialState('LIVE', many, [], true), { type: 'click', index: 0 });
-    expect(hudScene(q).rows).toHaveLength(3);
-    expect(hudScene(q).moreBelow).toBe(3);
+    expect(hudScene(q).rows).toHaveLength(4);
+    expect(hudScene(q).moreBelow).toBe(2);
     const detail = reduce(q, { type: 'click', index: 0 });
     expect(hudScene(detail).actions).toEqual(['APPROVE', 'SKIP', 'REJECT', 'REPLY BY VOICE']);
     expect(hudScene({ ...detail, voice: false }).actions).toEqual(['APPROVE', 'SKIP', 'REJECT']);

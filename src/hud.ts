@@ -76,8 +76,8 @@ export function hudScene(s: State, cur: HudCursor = {}): HudScene {
         lines: v.length ? [] : [`nothing waiting from ${s.filter ?? 'anywhere'}`, 'scroll or long-press to switch source'],
         actions: ['OPEN', 'NEXT', 'BACK'],
         rowCursor: cur.queue ?? 0,
-        rows: v.slice(0, 3).map((i) => ({ title: i.title.toLowerCase().slice(0, 26), from: i.from.slice(0, 24), app: appIndex(i.app) })),
-        moreBelow: Math.max(0, v.length - 3),
+        rows: v.slice(0, 4).map((i) => ({ title: i.title.toLowerCase().slice(0, 34), from: i.from.slice(0, 24), app: appIndex(i.app) })),
+        moreBelow: Math.max(0, v.length - 4),
         position: v.length ? `${(cur.queue ?? 0) + 1}/${v.length}` : undefined,
       };
     }
@@ -248,73 +248,52 @@ const F = () => ({ title: FONTS.title!, body: FONTS.body!, micro: FONTS.micro!, 
 export function renderHud(sc: HudScene, theta = thetaFor(sc.selected)): Buf {
   const b = new Buf();
   const f = F();
-  // header + position
+  // header
   b.text(sc.header, 16, 6, f.micro, 150, 1);
-  b.line(16, 30, 200, 30, 1, 70);
-  if (sc.position) b.text(sc.position, 360, 6, f.micro, 150, 1);
-  // title
-  b.text(sc.title, 16, 38, f.title, 255, 1);
+  b.line(16, 30, 140, 30, 1, 60);
+  // title: big only on the brief screen; everywhere else it is quiet caps
+  if (sc.screen === 'brief' || sc.screen === 'receipt') {
+    b.text(sc.title, 16, 38, f.title, 255, 1);
+  } else if (sc.title) {
+    b.text(sc.title, 16, 42, f.body, 220, 3);
+  }
 
-  const L = 8; // left edge of selectable rows
-  const R = 404; // right edge of the content region (the dial owns the rest)
   if (sc.screen === 'queue' && sc.rows?.length) {
-    // one card row per item: big index numeral, title, from, source pip; the cursor brackets the row
+    // one clean line per item; the cursor is a hairline bar, not a box
     sc.rows.forEach((row, n) => {
-      const y = 76 + n * 56;
+      const y = 84 + n * 34;
       const isCur = n === (sc.rowCursor ?? 0);
-      b.text(String(n + 1), 16, y + 2, f.title, isCur ? 255 : 110);
-      b.text(row.title, 66, y, f.body, isCur ? 255 : 190);
-      b.text(row.from, 66, y + 24, f.micro, 130, 1);
-      if (row.app >= 0) drawIcon(b, row.app, R - 34, y + 4, isCur ? 255 : 140);
-      if (isCur) bracket(b, L, y - 10, R, y + 44, 10, 255, 2);
+      if (isCur) b.line(16, y - 4, 16, y + 16, 2, 255);
+      b.text(row.title, 30, y, f.body, isCur ? 255 : 160);
     });
-    if (sc.moreBelow) {
-      // scroll hint, tucked under the position readout
-      const w = b.text(`${sc.moreBelow} MORE`, 316, 26, f.micro, 150, 2);
-      b.line(316 + w + 8, 32, 316 + w + 13, 38, 1, 150);
-      b.line(316 + w + 13, 38, 316 + w + 18, 32, 1, 150);
-    }
+    if (sc.moreBelow) b.text(`+${sc.moreBelow}`, 30, 84 + sc.rows.length * 34 + 4, f.micro, 120, 2);
   } else if (sc.screen === 'receipts' && sc.receiptRows?.length) {
     sc.receiptRows.forEach((row, n) => {
-      const y = 80 + n * 48;
+      const y = 84 + n * 32;
       if (row.outcome === 'done') {
-        b.line(16, y + 8, 22, y + 14, 2, 255);
-        b.line(22, y + 14, 34, y - 2, 2, 255);
+        b.line(16, y + 6, 20, y + 11, 1, 220);
+        b.line(20, y + 11, 28, y - 2, 1, 220);
       } else {
-        b.line(16, y - 2, 32, y + 14, 2, 180);
-        b.line(32, y - 2, 16, y + 14, 2, 180);
+        b.line(16, y - 2, 26, y + 11, 1, 150);
+        b.line(26, y - 2, 16, y + 11, 1, 150);
       }
-      b.text(row.title, 48, y, f.body, row.outcome === 'done' ? 220 : 150);
-      b.text(row.outcome, 48, y + 24, f.micro, 130, 2);
+      b.text(row.title, 38, y, f.body, row.outcome === 'done' ? 200 : 140);
     });
   } else {
-    sc.lines.forEach((l, i) => b.text(l, 16, 84 + i * 24, f.body, i === 0 ? 220 : 150));
+    sc.lines.forEach((l, i) => b.text(l, 16, 88 + i * 26, f.body, i === 0 ? 210 : 140));
   }
-  if (sc.screen === 'error') {
-    // warning mark beside the title
-    b.line(360, 66, 384, 24, 2, 255);
-    b.line(384, 24, 408, 66, 2, 255);
-    b.line(408, 66, 360, 66, 2, 255);
-    b.text('!', 380, 34, f.title, 255);
-  }
-  // action row: the highlighted action carries a corner bracket
+  // action row: quiet labels; the highlighted one is brighter with a hairline underline
   if (sc.actions.length) {
     let x = 16;
-    const y = sc.screen === 'queue' || sc.screen === 'receipts' ? 240 : 210;
+    const y = sc.screen === 'queue' ? 246 : sc.screen === 'receipts' ? 224 : 210;
     sc.actions.forEach((a, i) => {
       const on = i === sc.actionIndex && sc.screen !== 'queue';
-      const w = b.textWidth(a, f.micro, 1);
-      if (on) bracket(b, x - 8, y - 8, x + w + 8, y + 18, 7, 255, 2);
-      x += b.text(a, x, y, f.micro, i === sc.actionIndex ? 255 : 150, 1) + 30;
+      const w = b.text(a, x, y, f.micro, i === sc.actionIndex ? 235 : 130, 1);
+      if (on) b.line(x, y + 20, x + w, y + 20, 1, 200);
+      x += w + 26;
     });
   }
-  // queue cells: one box per waiting action (the header already carries the count).
-  // Skipped on queue/receipts: the rows there are the queue.
-  for (let i = 0; i < (sc.screen === 'queue' || sc.screen === 'receipts' ? 0 : sc.totalWaiting); i++) {
-    const x = 16 + i * 24;
-    for (const [px, py, pw, ph] of [[x, 250, 18, 1], [x, 265, 18, 1], [x, 250, 1, 16], [x + 17, 250, 1, 16]] as const)
-      b.line(px, py, px + pw - 1, py + ph - 1, 1, 140);
-  }
+  // queue cells removed: the header already carries the count (sparse direction).
   if (!sc.dial) return b;
   const { cx, cy, r } = DIAL;
   // tick scale on the fixed frame, inner edge, the part the ring slides under
