@@ -1,7 +1,7 @@
 [
   {
     "expect": "brief",
-    "caption": "The Notch: a rail down the right edge of the G2's monochrome display. One color, 576x288 pixels.",
+    "caption": "The dial: a semicircle ring on the right edge of the G2's display. One color, 576x288 pixels, every pixel drawn by the app.",
     "hold": 4,
     "actions": [],
     "wait": 700,
@@ -9,7 +9,7 @@
   },
   {
     "expect": "brief",
-    "caption": "One icon card per source: Telegram, Gmail, Calendar, Drive. The number in each card is how many actions wait there. 2+2+1+1 = the 6 waiting.",
+    "caption": "One arc segment per source: Telegram, Gmail, Calendar, Drive. The number by each icon is how many actions wait there. 2+2+1+1 = the 6 waiting.",
     "hold": 6,
     "actions": [],
     "wait": 400,
@@ -27,59 +27,59 @@
   },
   {
     "expect": "queue",
-    "caption": "Long-press the touch bar. The notch lights the next source: the Telegram card gets a target bracket.",
+    "caption": "Scroll down on the temple. The ring physically turns: Telegram rotates into the middle, under the bracket.",
     "hold": 4,
     "actions": [
-      "long_press"
+      "down"
     ],
-    "wait": 900,
+    "wait": 1400,
     "name": "filter-tg"
   },
   {
     "expect": "queue",
-    "caption": "The queue narrows to just that source. Counts for the others stay on the rail.",
+    "caption": "Scroll again. The ring keeps turning: Gmail swings up to the front. The queue narrows to just that source.",
     "hold": 4,
     "actions": [
-      "long_press"
+      "down"
     ],
-    "wait": 900,
+    "wait": 1400,
     "name": "filter-mail"
   },
   {
     "expect": "queue",
-    "caption": "Keep pressing to walk the rail: CAL, then DRIVE.",
+    "caption": "Keep scrolling: Calendar, then Drive. Apps past the edge disappear behind it, like a real dial.",
     "hold": 3,
     "actions": [
-      "long_press",
-      "long_press"
+      "down",
+      "down"
     ],
-    "wait": 900,
+    "wait": 1400,
     "name": "filter-drive"
   },
   {
     "expect": "queue",
-    "caption": "One more press and you are back to everything.",
+    "caption": "One more scroll and you are back to everything.",
     "hold": 3,
     "actions": [
-      "long_press"
+      "down"
     ],
-    "wait": 900,
+    "wait": 1400,
     "name": "filter-all"
   },
   {
     "expect": "detail",
-    "caption": "Filter to TG and open the launch-group reply. The header says what you are looking at: TG only.",
+    "caption": "Scroll once more to Telegram and open the launch-group reply. The header says what you are looking at.",
     "hold": 4,
     "actions": [
-      "long_press",
+      "down",
       "click"
     ],
-    "wait": 900,
+    "wait": 1400,
     "name": "open-tg"
   },
   {
     "expect": "receipt",
-    "caption": "One click approves. Watch the rail when we go back: the Telegram count drops from 2 to 1.",
+    "caption": "One click approves. Watch the dial when we go back: the Telegram count drops from 2 to 1.",
     "hold": 4,
     "actions": [
       "click"
@@ -89,7 +89,7 @@
   },
   {
     "expect": "queue",
-    "caption": "Telegram now shows 1. The rail always adds up to what is left.",
+    "caption": "Telegram now shows 1. The dial always adds up to what is left.",
     "hold": 4,
     "actions": [
       "click"
@@ -120,12 +120,12 @@
   },
   {
     "expect": "queue",
-    "caption": "Long-press. The notch skips empty sources and lands on MAIL.",
+    "caption": "Long-press works too: the ring skips empty sources and lands on Gmail.",
     "hold": 3,
     "actions": [
       "long_press"
     ],
-    "wait": 900,
+    "wait": 1400,
     "name": "filter-mail2"
   },
   {
@@ -150,7 +150,7 @@
   },
   {
     "expect": "detail",
-    "caption": "One left in MAIL: the webinar decline.",
+    "caption": "One left in Gmail: the webinar decline.",
     "hold": 3,
     "actions": [
       "click",
@@ -161,7 +161,7 @@
   },
   {
     "expect": "receipt",
-    "caption": "Not this one. Reject it right from the glasses.",
+    "caption": "Not this one. Double-click moves the cursor to REJECT, click confirms: rejected from the glasses.",
     "hold": 3,
     "actions": [
       "double_click",
@@ -173,11 +173,11 @@
   },
   {
     "expect": "queue",
-    "caption": "MAIL is clear too. Long-press to CAL.",
+    "caption": "Gmail is clear too. Scroll up: the ring turns the other way, to Calendar.",
     "hold": 3,
     "actions": [
       "click",
-      "long_press"
+      "down"
     ],
     "wait": 900,
     "name": "filter-cal"
@@ -194,7 +194,7 @@
   },
   {
     "expect": "receipt",
-    "caption": "Approve. The move lands on your calendar, and CAL ticks to zero.",
+    "caption": "Approve. The move lands on your calendar, and Calendar ticks to zero.",
     "hold": 3,
     "actions": [
       "click"
@@ -204,11 +204,11 @@
   },
   {
     "expect": "queue",
-    "caption": "CAL clear. Last stop: DRIVE.",
+    "caption": "Calendar clear. Last stop: Drive.",
     "hold": 3,
     "actions": [
       "click",
-      "long_press"
+      "down"
     ],
     "wait": 900,
     "name": "filter-drive2"
@@ -225,7 +225,7 @@
   },
   {
     "expect": "error",
-    "caption": "Approvals can fail. The monochrome screen says why and offers a retry. (This run fails on purpose in the simulator.)",
+    "caption": "Approvals can fail. The screen says why and offers a retry. (This run fails on purpose in the simulator.)",
     "hold": 5,
     "actions": [
       "click"
@@ -235,7 +235,7 @@
   },
   {
     "expect": "receipt",
-    "caption": "Retry from the temple. It goes through, and DRIVE ticks down to zero.",
+    "caption": "Retry from the temple. It goes through, and Drive ticks down to zero.",
     "hold": 4,
     "actions": [
       "click"
@@ -245,7 +245,7 @@
   },
   {
     "expect": "brief",
-    "caption": "Queue clear. When nothing waits, the notch disappears. That is the whole idea: glance, filter, act, move on.",
+    "caption": "Queue clear. When nothing waits, the dial disappears. That is the whole idea: glance, turn, act, move on.",
     "hold": 5,
     "actions": [
       "click"

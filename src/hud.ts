@@ -12,7 +12,19 @@ import { ICON_PX } from './icondata';
 
 export const APP_NAMES: Record<string, string> = { telegram: 'TELEGRAM', gmail: 'GMAIL', calendar: 'CALENDAR', drive: 'DRIVE' };
 
+export interface QueueRow {
+  title: string;
+  from: string;
+  app: number; // RAIL_APPS index, -1 unknown
+}
+
+export interface ReceiptRow {
+  outcome: string;
+  title: string;
+}
+
 export interface HudScene {
+  screen: string;
   header: string;
   title: string;
   lines: string[];
@@ -23,6 +35,14 @@ export interface HudScene {
   selected: number; // index into RAIL_APPS, -1 = none
   totalWaiting: number;
   dial: boolean;
+  /** queue screen: highlighted row */
+  rowCursor?: number;
+  /** queue screen: up to three visible rows, plus how many more hide below */
+  rows?: QueueRow[];
+  moreBelow?: number;
+  position?: string;
+  /** receipts screen rows */
+  receiptRows?: ReceiptRow[];
 }
 
 export interface HudCursor {
@@ -37,7 +57,7 @@ export function hudScene(s: State, cur: HudCursor = {}): HudScene {
   const totalWaiting = s.pending.length;
   const selected = s.filter ? RAIL_APPS.indexOf(s.filter as (typeof RAIL_APPS)[number]) : -1;
   const settled = s.receipts.length;
-  const base = { perSource, selected, totalWaiting, dial: totalWaiting > 0, actionIndex: cur.action ?? 0 };
+  const base = { screen: s.screen as string, perSource, selected, totalWaiting, dial: totalWaiting > 0, actionIndex: cur.action ?? 0 };
   const item = openItem(s);
   switch (s.screen) {
     case 'offline':
@@ -48,14 +68,17 @@ export function hudScene(s: State, cur: HudCursor = {}): HudScene {
         : { ...base, header: `${s.label} · ${totalWaiting} WAITING`, title: 'DANI', lines: [`${totalWaiting} actions need your OK`, s.pending[0] ? `next: ${s.pending[0].title.toLowerCase().slice(0, 30)}` : ''], actions: ['REVIEW QUEUE', 'RECEIPTS', 'REFRESH'] };
     case 'queue': {
       const v = visible(s);
+      const appIndex = (a?: string) => (a ? RAIL_APPS.indexOf(a as (typeof RAIL_APPS)[number]) : -1);
       return {
         ...base,
         header: `${s.label} · ${s.filter ? `${APP_NAMES[s.filter]} ONLY` : 'ALL'}`,
         title: s.filter ? APP_NAMES[s.filter]! : 'QUEUE',
-        lines: v.length
-          ? v.slice(0, 3).map((i, n) => `${n === (cur.queue ?? 0) ? '\u25b6' : ' '} ${i.title.toLowerCase().slice(0, 28)}`)
-          : [`nothing waiting from ${s.filter ?? 'anywhere'}`, 'long-press to switch source'],
+        lines: v.length ? [] : [`nothing waiting from ${s.filter ?? 'anywhere'}`, 'scroll or long-press to switch source'],
         actions: ['OPEN', 'NEXT', 'BACK'],
+        rowCursor: cur.queue ?? 0,
+        rows: v.slice(0, 3).map((i) => ({ title: i.title.toLowerCase().slice(0, 26), from: i.from.slice(0, 24), app: appIndex(i.app) })),
+        moreBelow: Math.max(0, v.length - 3),
+        position: v.length ? `${(cur.queue ?? 0) + 1}/${v.length}` : undefined,
       };
     }
     case 'detail':
@@ -63,10 +86,12 @@ export function hudScene(s: State, cur: HudCursor = {}): HudScene {
         ? {
             ...base,
             header: `${s.label} · ${s.current + 1}/${visible(s).length}`,
-            title: item.title.toUpperCase().slice(0, 26),
+            position: `${s.current + 1}/${visible(s).length}`,
+            title: item.title.toUpperCase().slice(0, 20),
             lines: [
-              `from ${item.from}${item.context ? ` · they: ${item.context.slice(0, 32)}` : ''}`,
-              `reply: ${item.draft.slice(0, 32)}`,
+              `from ${item.from.slice(0, 24)}`,
+              ...(item.context ? [`they: ${item.context.slice(0, 38)}`] : []),
+              `reply: ${item.draft.slice(0, 38)}`,
               ...(s.failure ? [`! ${s.failure.slice(0, 36)}`] : []),
             ],
             actions: ['APPROVE', 'SKIP', 'REJECT', ...(s.voice ? [VOICE_ACTION.toUpperCase()] : [])],
@@ -92,7 +117,14 @@ export function hudScene(s: State, cur: HudCursor = {}): HudScene {
       };
     }
     case 'receipts':
-      return { ...base, header: `${s.label} · RECEIPTS`, title: 'RECEIPTS', lines: s.receipts.slice(-3).map((r) => `${r.outcome}: ${r.title.slice(0, 24)}`), actions: ['BACK'] };
+      return {
+        ...base,
+        header: `${s.label} · RECEIPTS`,
+        title: 'RECEIPTS',
+        lines: s.receipts.length ? [] : ['nothing yet'],
+        actions: ['BACK'],
+        receiptRows: s.receipts.slice(-3).map((r) => ({ outcome: r.outcome, title: r.title.toLowerCase().slice(0, 24) })),
+      };
     default:
       return { ...base, header: s.label, title: 'DANI', lines: [], actions: [] };
   }
@@ -216,26 +248,69 @@ const F = () => ({ title: FONTS.title!, body: FONTS.body!, micro: FONTS.micro!, 
 export function renderHud(sc: HudScene, theta = thetaFor(sc.selected)): Buf {
   const b = new Buf();
   const f = F();
-  // header
+  // header + position
   b.text(sc.header, 16, 6, f.micro, 150, 1);
   b.line(16, 30, 200, 30, 1, 70);
-  // title + body
+  if (sc.position) b.text(sc.position, 360, 6, f.micro, 150, 1);
+  // title
   b.text(sc.title, 16, 38, f.title, 255, 1);
-  sc.lines.forEach((l, i) => b.text(l, 16, 84 + i * 24, f.body, i === 0 ? 220 : 150));
-  // action row with triangle cursor
+
+  const L = 8; // left edge of selectable rows
+  const R = 404; // right edge of the content region (the dial owns the rest)
+  if (sc.screen === 'queue' && sc.rows?.length) {
+    // one card row per item: big index numeral, title, from, source pip; the cursor brackets the row
+    sc.rows.forEach((row, n) => {
+      const y = 76 + n * 56;
+      const isCur = n === (sc.rowCursor ?? 0);
+      b.text(String(n + 1), 16, y + 2, f.title, isCur ? 255 : 110);
+      b.text(row.title, 66, y, f.body, isCur ? 255 : 190);
+      b.text(row.from, 66, y + 24, f.micro, 130, 1);
+      if (row.app >= 0) drawIcon(b, row.app, R - 34, y + 4, isCur ? 255 : 140);
+      if (isCur) bracket(b, L, y - 10, R, y + 44, 10, 255, 2);
+    });
+    if (sc.moreBelow) {
+      // scroll hint, tucked under the position readout
+      const w = b.text(`${sc.moreBelow} MORE`, 316, 26, f.micro, 150, 2);
+      b.line(316 + w + 8, 32, 316 + w + 13, 38, 1, 150);
+      b.line(316 + w + 13, 38, 316 + w + 18, 32, 1, 150);
+    }
+  } else if (sc.screen === 'receipts' && sc.receiptRows?.length) {
+    sc.receiptRows.forEach((row, n) => {
+      const y = 80 + n * 48;
+      if (row.outcome === 'done') {
+        b.line(16, y + 8, 22, y + 14, 2, 255);
+        b.line(22, y + 14, 34, y - 2, 2, 255);
+      } else {
+        b.line(16, y - 2, 32, y + 14, 2, 180);
+        b.line(32, y - 2, 16, y + 14, 2, 180);
+      }
+      b.text(row.title, 48, y, f.body, row.outcome === 'done' ? 220 : 150);
+      b.text(row.outcome, 48, y + 24, f.micro, 130, 2);
+    });
+  } else {
+    sc.lines.forEach((l, i) => b.text(l, 16, 84 + i * 24, f.body, i === 0 ? 220 : 150));
+  }
+  if (sc.screen === 'error') {
+    // warning mark beside the title
+    b.line(360, 66, 384, 24, 2, 255);
+    b.line(384, 24, 408, 66, 2, 255);
+    b.line(408, 66, 360, 66, 2, 255);
+    b.text('!', 380, 34, f.title, 255);
+  }
+  // action row: the highlighted action carries a corner bracket
   if (sc.actions.length) {
     let x = 16;
-    const y = 168;
+    const y = sc.screen === 'queue' || sc.screen === 'receipts' ? 240 : 210;
     sc.actions.forEach((a, i) => {
-      if (i === sc.actionIndex) {
-        for (let dy = 0; dy < 9; dy++) b.line(x, y + dy, x + 6 - Math.abs(4 - dy), y + dy, 1, 255);
-        x += 13;
-      }
-      x += b.text(a, x, y, f.micro, i === sc.actionIndex ? 255 : 150, 1) + 22;
+      const on = i === sc.actionIndex && sc.screen !== 'queue';
+      const w = b.textWidth(a, f.micro, 1);
+      if (on) bracket(b, x - 8, y - 8, x + w + 8, y + 18, 7, 255, 2);
+      x += b.text(a, x, y, f.micro, i === sc.actionIndex ? 255 : 150, 1) + 30;
     });
   }
-  // queue cells: one box per waiting action (the header already carries the count)
-  for (let i = 0; i < sc.totalWaiting; i++) {
+  // queue cells: one box per waiting action (the header already carries the count).
+  // Skipped on queue/receipts: the rows there are the queue.
+  for (let i = 0; i < (sc.screen === 'queue' || sc.screen === 'receipts' ? 0 : sc.totalWaiting); i++) {
     const x = 16 + i * 24;
     for (const [px, py, pw, ph] of [[x, 250, 18, 1], [x, 265, 18, 1], [x, 250, 1, 16], [x + 17, 250, 1, 16]] as const)
       b.line(px, py, px + pw - 1, py + ph - 1, 1, 140);
