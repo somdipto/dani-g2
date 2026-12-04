@@ -91,7 +91,7 @@ describe('reference backend + client adapters', () => {
     expect((await fetch(`${base}/queue`)).status).toBe(401);
     expect((await post(`${base}/queue`, item('a'), 'secret')).status).toBe(201);
     expect((await new HttpSource(base, 'secret').load()).items).toHaveLength(1);
-    await expect(new HttpSource(base, 'wrong').load()).rejects.toThrow('HTTP 401');
+    await expect(new HttpSource(base, 'wrong').load()).rejects.toThrow('wrong token');
   });
 
   it('persists to disk across restarts', async () => {

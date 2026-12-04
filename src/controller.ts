@@ -1,6 +1,9 @@
 import type { ActionItem, DictateResult, Executor, Mic, QueueSource, Receipt } from './model';
-import { finishDictation, finishRun, initialState, offlineState, openItem, reduce, type Input, type State } from './store';
+import { detailActions, finishDictation, finishRun, initialState, offlineState, openItem, reduce, visible, type Input, type State } from './store';
 import { render, type Page } from './view';
+
+/** Raw temple gestures, translated into reducer inputs with a per-screen highlight cursor. */
+export type Gesture = 'click' | 'double' | 'long' | 'up' | 'down';
 
 export interface Storage {
   get(key: string): Promise<string>;
@@ -15,6 +18,11 @@ export class Controller {
   state: State;
   private busy = false;
   private receipts: Receipt[] = [];
+  /** Highlight position on the current screen: action row, or queue row. Reset on every screen change. */
+  cursor = 0;
+  private pushedScreen = '';
+  /** Browser-only tile composer (encodeTiles + renderHud); tests leave it unset. */
+  compose?: (s: State, cursor: number) => string[];
 
   constructor(
     private source: QueueSource | undefined,
@@ -48,8 +56,55 @@ export class Controller {
       } catch (e) {
         const why = e instanceof Error ? e.message : 'unknown error';
         this.log(`load failed: ${why}`);
-        this.state = offlineState('OFFLINE', `Could not load the queue: ${why}`, this.receipts);
+        this.state = offlineState('OFFLINE', why, this.receipts);
       }
+    }
+    await this.push();
+  }
+
+  /** Translate a temple gesture into reducer input. click = confirm highlighted, double = move highlight (past the end = back), long = next source on the dial. */
+  async handleRaw(g: Gesture): Promise<void> {
+    const s = this.state;
+    if (g === 'long' || g === 'up' || g === 'down') {
+      // Scroll turns the dial one stop per gesture: down = next source, up = previous. Long-press still walks forward.
+      if (s.screen === 'brief' || s.screen === 'queue') await this.handle({ type: 'cycle', dir: g === 'up' ? 'prev' : 'next' });
+      return;
+    }
+    if (g === 'click') {
+      switch (s.screen) {
+        case 'transcribing':
+        case 'running':
+          return;
+        case 'listening':
+        case 'receipt':
+        case 'receipts':
+          await this.handle({ type: 'click', index: 0 });
+          return;
+        default:
+          await this.handle({ type: 'click', index: this.cursor });
+          return;
+      }
+    }
+    // double-click: advance the highlight; running off the end goes back
+    const max =
+      s.screen === 'brief'
+        ? 3
+        : s.screen === 'queue'
+          ? visible(s).length
+          : s.screen === 'detail'
+            ? detailActions(s).length
+            : s.screen === 'error'
+              ? 2
+              : 0;
+    if (max === 0) {
+      await this.handle({ type: 'back' });
+      return;
+    }
+    this.cursor += 1;
+    if (this.cursor >= max) {
+      this.cursor = 0;
+      await this.handle({ type: 'back' });
+      return;
     }
     await this.push();
   }
@@ -128,6 +183,10 @@ export class Controller {
   }
 
   private async push(): Promise<void> {
-    await this.onPage(render(this.state));
+    if (this.state.screen !== this.pushedScreen) {
+      this.cursor = 0;
+      this.pushedScreen = this.state.screen;
+    }
+    await this.onPage(render(this.state, { queue: this.cursor, action: this.cursor }, this.compose?.(this.state, this.cursor) ?? []));
   }
 }

@@ -13,7 +13,7 @@ async function request(url: string, init: RequestInit, token?: string): Promise<
       headers: { ...(init.headers as Record<string, string>), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     });
   } catch (e) {
-    throw new Error(ctl.signal.aborted ? `timed out after ${TIMEOUT_MS / 1000}s` : e instanceof Error ? e.message : 'network error');
+    throw new Error(ctl.signal.aborted ? `no answer after ${TIMEOUT_MS / 1000}s` : 'cannot reach the desktop');
   } finally {
     clearTimeout(timer);
   }
@@ -24,7 +24,8 @@ export class HttpSource implements QueueSource {
   constructor(private base: string, private token?: string) {}
   async load(): Promise<QueueSnapshot> {
     const res = await request(`${this.base}/queue`, {}, this.token);
-    if (!res.ok) throw new Error(`queue request failed: HTTP ${res.status}`);
+    if (res.status === 401 || res.status === 403) throw new Error('wrong token, check ?token=');
+    if (!res.ok) throw new Error(`desktop answered HTTP ${res.status}`);
     const payload = await res.json();
     const { items } = parseItems(payload);
     return { label: 'LIVE', items, voice: (payload as { voice?: unknown }).voice === true };

@@ -12,6 +12,7 @@ import { Controller } from '../src/controller';
 import type { ActionItem, Executor, Mic } from '../src/model';
 import { detailActions, finishDictation, initialState, reduce } from '../src/store';
 import { render } from '../src/view';
+import { hudScene } from '../src/hud';
 import { pcmToWav } from '../src/wav';
 
 const open: Server[] = [];
@@ -111,14 +112,14 @@ describe('voice in the reducer and view', () => {
   it('offers "Reply by voice" only when the backend supports it', () => {
     expect(detailActions({ voice: true })).toEqual(['Approve', 'Skip', 'Reject', 'Reply by voice']);
     expect(detailActions({ voice: false })).toEqual(['Approve', 'Skip', 'Reject']);
-    expect(render(s0()).list!.items).toHaveLength(4);
-    expect(render({ ...s0(), voice: false }).list!.items).toHaveLength(3);
+    expect(hudScene(s0()).actions).toEqual(['APPROVE', 'SKIP', 'REJECT', 'REPLY BY VOICE']);
+    expect(hudScene({ ...s0(), voice: false }).actions).toEqual(['APPROVE', 'SKIP', 'REJECT']);
   });
 
   it('detail shows the incoming message above the draft', () => {
-    const body = render(s0()).texts[1]!.content;
-    expect(body).toContain('They: Can you send the deck by 5?');
-    expect(body).toContain('Reply: Got it, thanks.');
+    const body = hudScene(s0()).lines.join('\n');
+    expect(body).toContain('they: Can you send the deck by 5?');
+    expect(body).toContain('reply: Got it, thanks.');
   });
 
   it('listening: click stops, back cancels; transcription replaces the draft and returns to detail', () => {
@@ -136,7 +137,7 @@ describe('voice in the reducer and view', () => {
     expect(done.pending[1]!.draft).toBe('Move to 3pm.');
     const failed = finishDictation(working, { ok: false, reason: 'Heard nothing. Try again.' });
     expect(failed.pending[0]!.draft).toBe('Got it, thanks.');
-    expect(render(failed).texts[1]!.content).toContain('! Heard nothing. Try again.');
+    expect(hudScene(failed).lines.join('\n')).toContain('! Heard nothing. Try again.');
   });
 
   it('voice rows do nothing when voice is off', () => {

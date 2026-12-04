@@ -1,5 +1,7 @@
 import {
   CreateStartUpPageContainer,
+  ImageContainerProperty,
+  ImageRawDataUpdate,
   ListContainerProperty,
   ListItemContainerProperty,
   MenuContainerProperty,
@@ -11,7 +13,6 @@ import {
   type EvenAppBridge,
   type EvenHubEvent,
 } from '@evenrealities/even_hub_sdk';
-import type { Input } from './store';
 import type { Page } from './view';
 
 /** Builds the SDK containers for a page. Pure, so tests can validate every screen against the SDK's own rules. */
@@ -47,10 +48,23 @@ export function containersFor(page: Page) {
         }),
       ]
     : [];
+  const images: ImageContainerProperty[] = (page.images ?? []).map(
+    (img) =>
+      new ImageContainerProperty({
+        xPosition: img.x,
+        yPosition: img.y,
+        width: img.w,
+        height: img.h,
+        containerID: id++,
+        containerName: img.name,
+        // no zOrderIndex: zOrderIndex 0 makes createStartUpPageContainer fail.
+      }),
+  );
   const fields = {
-    containerTotalNum: texts.length + lists.length,
+    containerTotalNum: texts.length + lists.length + images.length,
     textObject: texts,
     listObject: lists,
+    imageObject: images,
     ...(page.menu
       ? {
           menuObject: new MenuContainerProperty({
@@ -61,6 +75,16 @@ export function containersFor(page: Page) {
   };
   return fields;
 }
+
+/** Container IDs assigned to a page's images, same allocation order as containersFor. */
+export function imageUpdatesFor(page: Page): ImageRawDataUpdate[] {
+  const first = page.texts.length + (page.list ? 1 : 0) + 1;
+  return (page.images ?? []).map(
+    (img, i) => new ImageRawDataUpdate({ containerID: first + i, containerName: img.name, imageData: img.data }),
+  );
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Turns a Page description into SDK containers and sends it to the glasses. */
 export class GlassesView {
@@ -77,23 +101,28 @@ export class GlassesView {
       const ok = await this.bridge.rebuildPageContainer(new RebuildPageContainer(fields));
       if (!ok) throw new Error('rebuildPageContainer failed');
     }
+    // Image containers are created empty; the pixels go over as raw data, one update
+    // per container with a short gap so the bridge keeps up.
+    for (const update of imageUpdatesFor(page)) {
+      await this.bridge.updateImageRawData(update);
+      await sleep(40);
+    }
   }
 }
 
 /**
- * Maps SDK events to app input. A click can arrive with no eventType (protobuf default 0),
- * so a missing type is treated as a click.
+ * Maps SDK events to raw temple gestures. A click can arrive with no eventType
+ * (protobuf default 0), so a missing type is treated as a click.
  */
-export function toInput(event: EvenHubEvent): Input | undefined {
-  if (event.menuItemClickEvent) {
-    const id = event.menuItemClickEvent.itemID;
-    return typeof id === 'number' ? { type: 'menu', id } : undefined;
-  }
+export function toGesture(event: EvenHubEvent): 'click' | 'double' | 'long' | 'up' | 'down' | undefined {
   const inner = event.listEvent ?? event.textEvent ?? event.sysEvent;
   if (!inner) return undefined;
   const type = inner.eventType ?? OsEventTypeList.CLICK_EVENT;
-  const index = 'currentSelectItemIndex' in inner ? (inner.currentSelectItemIndex ?? 0) : 0;
-  if (type === OsEventTypeList.CLICK_EVENT) return { type: 'click', index };
-  if (type === OsEventTypeList.DOUBLE_CLICK_EVENT) return { type: 'back' };
+  if (type === OsEventTypeList.CLICK_EVENT) return 'click';
+  if (type === OsEventTypeList.SCROLL_TOP_EVENT) return 'up';
+  if (type === OsEventTypeList.SCROLL_BOTTOM_EVENT) return 'down';
+  if (type === OsEventTypeList.DOUBLE_CLICK_EVENT) return 'double';
+  // Press start fires once per long-press, at the hold threshold, so one press moves the dial exactly one stop.
+  if (type === OsEventTypeList.LONG_PRESS_EVENT) return 'long';
   return undefined;
 }

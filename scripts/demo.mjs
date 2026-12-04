@@ -1,7 +1,7 @@
 // Drives the running simulator through the full flow and saves one glasses screenshot per step.
 // Needs: `npm run dev` and a simulator in demo mode with --automation-port 9898 (`npm run sim`).
 // Plays demo/flow.json (tests/demo-flow.test.ts replays the same file against the app, so it cannot drift).
-// Output: demo/steps/NN-name.png and demo/steps.json (captions + hold times for make-video.sh).
+// Output: demo/steps/NN-name.png and demo/steps.json (stills for the README and PR).
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const BASE = process.env.SIM ?? 'http://127.0.0.1:9898';

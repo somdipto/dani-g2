@@ -1,67 +1,162 @@
 [
   {
     "file": "01-brief.png",
-    "caption": "Dani sorted your inbox, calendar and files overnight. Four actions need your OK.",
+    "caption": "The dial: a semicircle ring on the right edge of the G2's display. One color, 576x288 pixels, every pixel drawn by the app.",
     "hold": 4
   },
   {
-    "file": "02-queue.png",
-    "caption": "Open the review queue.",
+    "file": "02-rail-anatomy.png",
+    "caption": "One arc segment per source: Telegram, Gmail, Calendar, Drive. The number by each icon is how many actions wait there. 2+2+1+1 = the 6 waiting.",
+    "hold": 6
+  },
+  {
+    "file": "03-queue.png",
+    "caption": "Open the queue: every source mixed in one list.",
     "hold": 3
   },
   {
-    "file": "03-detail.png",
-    "caption": "Open the first draft. Nothing sends until you approve it.",
+    "file": "04-filter-tg.png",
+    "caption": "Scroll down on the temple. The ring physically turns: Telegram rotates into the middle, under the bracket.",
+    "hold": 4
+  },
+  {
+    "file": "05-filter-mail.png",
+    "caption": "Scroll again. The ring keeps turning: Gmail swings up to the front. The queue narrows to just that source.",
+    "hold": 4
+  },
+  {
+    "file": "06-filter-drive.png",
+    "caption": "Keep scrolling: Calendar, then Drive. Apps past the edge disappear behind it, like a real dial.",
+    "hold": 3
+  },
+  {
+    "file": "07-filter-all.png",
+    "caption": "One more scroll and you are back to everything.",
+    "hold": 3
+  },
+  {
+    "file": "08-open-tg.png",
+    "caption": "Scroll once more to Telegram and open the launch-group reply. The header says what you are looking at.",
+    "hold": 4
+  },
+  {
+    "file": "09-tg-done.png",
+    "caption": "One click approves. Watch the dial when we go back: the Telegram count drops from 2 to 1.",
+    "hold": 4
+  },
+  {
+    "file": "10-tg-one-left.png",
+    "caption": "Telegram now shows 1. The dial always adds up to what is left.",
+    "hold": 4
+  },
+  {
+    "file": "11-tg-clear.png",
+    "caption": "The channel digest: one glance, one click to mark it read.",
+    "hold": 3
+  },
+  {
+    "file": "12-tg-empty.png",
+    "caption": "TG is clear. An empty source says so, and tells you how to move on.",
+    "hold": 4
+  },
+  {
+    "file": "13-filter-mail2.png",
+    "caption": "Long-press works too: the ring skips empty sources and lands on Gmail.",
+    "hold": 3
+  },
+  {
+    "file": "14-open-mail.png",
+    "caption": "The Q3 invoice reply, drafted from your inbox.",
+    "hold": 3
+  },
+  {
+    "file": "15-mail-done.png",
+    "caption": "Approve. Every action leaves a receipt.",
+    "hold": 3
+  },
+  {
+    "file": "16-open-mail2.png",
+    "caption": "One left in Gmail: the webinar decline.",
+    "hold": 3
+  },
+  {
+    "file": "17-mail-rejected.png",
+    "caption": "Not this one. Double-click moves the cursor to REJECT, click confirms: rejected from the glasses.",
+    "hold": 3
+  },
+  {
+    "file": "18-filter-cal.png",
+    "caption": "Gmail is clear too. Scroll up: the ring turns the other way, to Calendar.",
+    "hold": 3
+  },
+  {
+    "file": "19-open-cal.png",
+    "caption": "Move Thursday's sync to 3pm.",
+    "hold": 3
+  },
+  {
+    "file": "20-cal-done.png",
+    "caption": "Approve. The move lands on your calendar, and Calendar ticks to zero.",
+    "hold": 3
+  },
+  {
+    "file": "21-filter-drive2.png",
+    "caption": "Calendar clear. Last stop: Drive.",
+    "hold": 3
+  },
+  {
+    "file": "22-open-drive.png",
+    "caption": "Share the roadmap deck.",
+    "hold": 3
+  },
+  {
+    "file": "23-drive-error.png",
+    "caption": "Approvals can fail. The screen says why and offers a retry. (This run fails on purpose in the simulator.)",
     "hold": 5
   },
   {
-    "file": "04-running.png",
-    "caption": "Approve with one click on the temple or ring.",
-    "hold": 3
-  },
-  {
-    "file": "05-receipt.png",
-    "caption": "Done. Every action leaves a receipt.",
+    "file": "24-drive-done.png",
+    "caption": "Retry from the temple. It goes through, and Drive ticks down to zero.",
     "hold": 4
   },
   {
-    "file": "06-queue2.png",
-    "caption": "Back to the queue: three left.",
-    "hold": 3
+    "file": "25-done.png",
+    "caption": "Queue clear. When nothing waits, the dial disappears. That is the whole idea: glance, turn, act, move on.",
+    "hold": 5
   },
   {
-    "file": "07-detail2.png",
-    "caption": "Open the file-share request.",
-    "hold": 3
+    "file": "26-receipts.png",
+    "caption": "Receipts: what ran, in order. Still the sample data from this run.",
+    "hold": 5
   },
   {
-    "file": "08-error.png",
-    "caption": "Approve it. This run fails on purpose (simulated), so you can see the failure path.",
+    "file": "27-01-live-brief.png",
+    "caption": "Now linked to a desktop backend over the local network. The header says LIVE, not SAMPLE DATA. Two test items, posted by hand to the backend.",
+    "hold": 5
+  },
+  {
+    "file": "28-02-live-queue.png",
+    "caption": "The queue is read from the desktop: GET /queue over Wi-Fi with a token.",
     "hold": 4
   },
   {
-    "file": "09-retried.png",
-    "caption": "Retry from the glasses.",
+    "file": "29-03-live-detail.png",
+    "caption": "Same detail screen, now fed by the desktop.",
     "hold": 4
   },
   {
-    "file": "10-detail3.png",
-    "caption": "Next: a calendar change.",
-    "hold": 3
+    "file": "30-04-live-recorded.png",
+    "caption": "Approve goes back to the desktop. No handler is set in this test, so it only records the decision and says Nothing was sent.",
+    "hold": 6
   },
   {
-    "file": "11-rejected.png",
-    "caption": "Not sure? Reject or skip. Dani drops it and logs it.",
+    "file": "31-05-wrong-token.png",
+    "caption": "Wrong token: the glasses say so in plain words and offer Retry.",
     "hold": 4
   },
   {
-    "file": "12-last.png",
-    "caption": "Skip the last one.",
-    "hold": 3
-  },
-  {
-    "file": "13-receipts.png",
-    "caption": "Queue clear. Receipts list what ran, what was skipped, what was rejected.",
-    "hold": 4
+    "file": "32-06-unreachable.png",
+    "caption": "Desktop off or off the network: Dani says it cannot reach it, and nothing is lost.",
+    "hold": 5
   }
 ]

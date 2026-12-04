@@ -10,7 +10,8 @@ interface Step { expect: Screen | 'receipt'; caption: string; actions: string[];
 
 /**
  * Replays demo/flow.json (the same file scripts/demo.mjs plays against the real simulator) through the app's
- * controller, with a list-selection model like the glasses: "down" moves the highlight, any screen change resets it.
+ * controller, using the same gesture mapping the glasses driver uses: click = confirm the highlighted row,
+ * double_click = move the highlight (off the end = back), long_press/up/down = turn the dial.
  * It checks the screen reached after each step, so the video script cannot drift from the app.
  */
 describe('demo script', () => {
@@ -28,21 +29,22 @@ describe('demo script', () => {
     );
     await app.start();
     expect(app.state.pending).toHaveLength(6);
-    let highlight = 0;
     for (const step of flow) {
       for (const action of step.actions) {
-        const before = app.state.screen;
-        if (action === 'down') highlight++;
-        else await app.handle({ type: 'click', index: highlight });
-        if (app.state.screen !== before) highlight = 0;
+        if (action === 'click') await app.handleRaw('click');
+        else if (action === 'double_click') await app.handleRaw('double');
+        else if (action === 'long_press') await app.handleRaw('long');
+        else if (action === 'down') await app.handleRaw('down');
+        else if (action === 'up') await app.handleRaw('up');
+        else throw new Error(`unknown action ${action}`);
       }
       const label = step.expect === 'receipt' ? 'receipt' : step.expect;
       expect(app.state.screen, `after "${step.name}"`).toBe(label);
       expect(render(app.state).texts.length).toBeGreaterThan(0);
     }
     expect(app.state.pending).toHaveLength(0);
-    expect(app.state.receipts.map((r) => r.outcome)).toEqual(['done', 'done', 'done', 'done', 'rejected', 'skipped']);
-    expect(app.state.receipts.map((r) => r.itemId)).toEqual(['s-t1', 's-t2', 's-1', 's-3', 's-2', 's-4']);
+    expect(app.state.receipts.map((r) => r.outcome)).toEqual(['done', 'done', 'done', 'rejected', 'done', 'done']);
+    expect(app.state.receipts.map((r) => r.itemId)).toEqual(['s-t1', 's-t2', 's-1', 's-4', 's-2', 's-3']);
     expect(app.state.pending.length + app.state.receipts.length).toBe(6);
   });
 });

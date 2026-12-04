@@ -1,15 +1,23 @@
 [
   {
     "expect": "brief",
-    "caption": "Dani watches your Telegram chats and your inbox. Six actions wait for your OK.",
+    "caption": "The dial: a semicircle ring on the right edge of the G2's display. One color, 576x288 pixels, every pixel drawn by the app.",
     "hold": 4,
     "actions": [],
     "wait": 700,
     "name": "brief"
   },
   {
+    "expect": "brief",
+    "caption": "One arc segment per source: Telegram, Gmail, Calendar, Drive. The number by each icon is how many actions wait there. 2+2+1+1 = the 6 waiting.",
+    "hold": 6,
+    "actions": [],
+    "wait": 400,
+    "name": "rail-anatomy"
+  },
+  {
     "expect": "queue",
-    "caption": "Open the review queue. TG is Telegram, MAIL, CAL and DRIVE are Track 4 actions.",
+    "caption": "Open the queue: every source mixed in one list.",
     "hold": 3,
     "actions": [
       "click"
@@ -18,84 +26,122 @@
     "name": "queue"
   },
   {
-    "expect": "detail",
-    "caption": "A message from your launch group, and the reply Dani drafted. Nothing sends until you approve.",
-    "hold": 5,
-    "actions": [
-      "click"
-    ],
-    "wait": 700,
-    "name": "detail"
-  },
-  {
-    "expect": "listening",
-    "caption": "Want to say it yourself? Reply by voice.",
-    "hold": 3,
-    "actions": [
-      "down",
-      "down",
-      "down",
-      "click"
-    ],
-    "wait": 700,
-    "name": "listening"
-  },
-  {
-    "expect": "detail",
-    "caption": "Your words become the draft. Check it, then approve.",
-    "hold": 5,
-    "actions": [
-      "click"
-    ],
-    "wait": 2000,
-    "name": "voiced"
-  },
-  {
-    "expect": "receipt",
-    "caption": "Approve with one click on the temple or ring. The reply goes out to Telegram.",
+    "expect": "queue",
+    "caption": "Scroll down on the temple. The ring physically turns: Telegram rotates into the middle, under the bracket.",
     "hold": 4,
     "actions": [
-      "click"
+      "down"
     ],
-    "wait": 1800,
-    "name": "sent"
+    "wait": 3500,
+    "name": "filter-tg"
   },
   {
     "expect": "queue",
-    "caption": "Back to the queue.",
-    "hold": 2,
+    "caption": "Scroll again. The ring keeps turning: Gmail swings up to the front. The queue narrows to just that source.",
+    "hold": 4,
+    "actions": [
+      "down"
+    ],
+    "wait": 3500,
+    "name": "filter-mail"
+  },
+  {
+    "expect": "queue",
+    "caption": "Keep scrolling: Calendar, then Drive. Apps past the edge disappear behind it, like a real dial.",
+    "hold": 3,
+    "actions": [
+      "down",
+      "down"
+    ],
+    "wait": 3500,
+    "name": "filter-drive"
+  },
+  {
+    "expect": "queue",
+    "caption": "One more scroll and you are back to everything.",
+    "hold": 3,
+    "actions": [
+      "down"
+    ],
+    "wait": 3500,
+    "name": "filter-all"
+  },
+  {
+    "expect": "detail",
+    "caption": "Scroll once more to Telegram and open the launch-group reply. The header says what you are looking at.",
+    "hold": 4,
+    "actions": [
+      "down",
+      "click"
+    ],
+    "wait": 3500,
+    "name": "open-tg"
+  },
+  {
+    "expect": "receipt",
+    "caption": "One click approves. Watch the dial when we go back: the Telegram count drops from 2 to 1.",
+    "hold": 4,
+    "actions": [
+      "click"
+    ],
+    "wait": 1800,
+    "name": "tg-done"
+  },
+  {
+    "expect": "queue",
+    "caption": "Telegram now shows 1. The dial always adds up to what is left.",
+    "hold": 4,
     "actions": [
       "click"
     ],
     "wait": 700,
-    "name": "queue2"
+    "name": "tg-one-left"
   },
   {
     "expect": "receipt",
-    "caption": "A channel digest: one glance, one click to mark it read.",
-    "hold": 4,
+    "caption": "The channel digest: one glance, one click to mark it read.",
+    "hold": 3,
     "actions": [
       "click",
       "click"
     ],
     "wait": 1800,
-    "name": "digest"
+    "name": "tg-clear"
   },
   {
-    "expect": "detail",
-    "caption": "Track 4: an email reply Dani drafted from your inbox.",
+    "expect": "queue",
+    "caption": "TG is clear. An empty source says so, and tells you how to move on.",
     "hold": 4,
     "actions": [
-      "click",
       "click"
     ],
     "wait": 700,
-    "name": "mail"
+    "name": "tg-empty"
+  },
+  {
+    "expect": "queue",
+    "caption": "Long-press works too: the ring skips empty sources and lands on Gmail.",
+    "hold": 3,
+    "actions": [
+      "long_press"
+    ],
+    "wait": 3500,
+    "name": "filter-mail2"
+  },
+  {
+    "expect": "detail",
+    "caption": "The Q3 invoice reply, drafted from your inbox.",
+    "hold": 3,
+    "actions": [
+      "click"
+    ],
+    "wait": 700,
+    "name": "open-mail"
   },
   {
     "expect": "receipt",
-    "caption": "Approve it. Every action leaves a receipt.",
-    "hold": 4,
+    "caption": "Approve. Every action leaves a receipt.",
+    "hold": 3,
     "actions": [
       "click"
     ],
@@ -103,65 +149,119 @@
     "name": "mail-done"
   },
   {
-    "expect": "error",
-    "caption": "Share a file. This run fails on purpose in the simulator so you can see the failure path.",
-    "hold": 4,
+    "expect": "detail",
+    "caption": "One left in Gmail: the webinar decline.",
+    "hold": 3,
     "actions": [
       "click",
-      "down",
-      "click",
-      "click"
-    ],
-    "wait": 1800,
-    "name": "error"
-  },
-  {
-    "expect": "receipt",
-    "caption": "Retry from the glasses.",
-    "hold": 4,
-    "actions": [
-      "click"
-    ],
-    "wait": 1800,
-    "name": "retried"
-  },
-  {
-    "expect": "receipt",
-    "caption": "Not sure? Reject. Dani drops it and logs it.",
-    "hold": 4,
-    "actions": [
-      "click",
-      "click",
-      "down",
-      "down",
       "click"
     ],
     "wait": 700,
-    "name": "rejected"
+    "name": "open-mail2"
+  },
+  {
+    "expect": "receipt",
+    "caption": "Not this one. Double-click moves the cursor to REJECT, click confirms: rejected from the glasses.",
+    "hold": 3,
+    "actions": [
+      "double_click",
+      "double_click",
+      "click"
+    ],
+    "wait": 700,
+    "name": "mail-rejected"
+  },
+  {
+    "expect": "queue",
+    "caption": "Gmail is clear too. Scroll up: the ring turns the other way, to Calendar.",
+    "hold": 3,
+    "actions": [
+      "click",
+      "down"
+    ],
+    "wait": 3500,
+    "name": "filter-cal"
+  },
+  {
+    "expect": "detail",
+    "caption": "Move Thursday's sync to 3pm.",
+    "hold": 3,
+    "actions": [
+      "click"
+    ],
+    "wait": 700,
+    "name": "open-cal"
+  },
+  {
+    "expect": "receipt",
+    "caption": "Approve. The move lands on your calendar, and Calendar ticks to zero.",
+    "hold": 3,
+    "actions": [
+      "click"
+    ],
+    "wait": 1800,
+    "name": "cal-done"
+  },
+  {
+    "expect": "queue",
+    "caption": "Calendar clear. Last stop: Drive.",
+    "hold": 3,
+    "actions": [
+      "click",
+      "down"
+    ],
+    "wait": 3500,
+    "name": "filter-drive2"
+  },
+  {
+    "expect": "detail",
+    "caption": "Share the roadmap deck.",
+    "hold": 3,
+    "actions": [
+      "click"
+    ],
+    "wait": 700,
+    "name": "open-drive"
+  },
+  {
+    "expect": "error",
+    "caption": "Approvals can fail. The screen says why and offers a retry. (This run fails on purpose in the simulator.)",
+    "hold": 5,
+    "actions": [
+      "click"
+    ],
+    "wait": 1800,
+    "name": "drive-error"
+  },
+  {
+    "expect": "receipt",
+    "caption": "Retry from the temple. It goes through, and Drive ticks down to zero.",
+    "hold": 4,
+    "actions": [
+      "click"
+    ],
+    "wait": 1800,
+    "name": "drive-done"
   },
   {
     "expect": "brief",
-    "caption": "Skip the last one. Queue clear.",
-    "hold": 4,
+    "caption": "Queue clear. When nothing waits, the dial disappears. That is the whole idea: glance, turn, act, move on.",
+    "hold": 5,
     "actions": [
-      "click",
-      "click",
-      "down",
-      "click",
       "click"
     ],
     "wait": 700,
-    "name": "clear"
+    "name": "done"
   },
   {
-    "expect": "receipts",
-    "caption": "Receipts list what ran, what was skipped and what was rejected.",
-    "hold": 4,
+    "name": "receipts",
     "actions": [
-      "down",
+      "double_click",
       "click"
     ],
-    "wait": 700,
-    "name": "receipts"
+    "wait": 1800,
+    "hold": 5,
+    "caption": "Receipts: what ran, in order. Still the sample data from this run.",
+    "expect": "receipts"
   }
 ]

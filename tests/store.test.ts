@@ -3,8 +3,9 @@ import { Controller } from '../src/controller';
 import type { ActionItem, Executor, QueueSource } from '../src/model';
 import { SimulatedExecutor } from '../src/adapters';
 import { finishRun, initialState, reduce } from '../src/store';
-import { H, listName, render, W } from '../src/view';
-import { toInput } from '../src/glasses';
+import { render } from '../src/view';
+import { hudScene } from '../src/hud';
+
 import { OsEventTypeList } from '@evenrealities/even_hub_sdk';
 
 const items: ActionItem[] = [
@@ -86,36 +87,22 @@ describe('view', () => {
     s = reduce(s, { type: 'click', index: 0 });
     screens.push(s, { ...s, screen: 'running' }, { ...s, screen: 'error', failure: 'x'.repeat(300) }, { ...s, screen: 'receipts' });
     for (const st of screens) {
-      const p = render(st);
-      const boxes = [...p.texts, ...(p.list ? [p.list] : [])];
-      expect(boxes.length).toBeLessThanOrEqual(12);
-      expect(p.texts.length).toBeLessThanOrEqual(8);
+      const p = render(st, {}, ['AAAA', 'BBBB', 'CCCC', 'DDDD']);
+      // one invisible full-screen capture text plus the four display tiles, all inside 576x288
+      expect(p.texts).toHaveLength(1);
+      expect(p.texts[0]!.capture).toBe(true);
+      const boxes = [...p.texts, ...(p.images ?? [])];
       for (const b of boxes) {
-        expect(b.x + b.w).toBeLessThanOrEqual(W);
-        expect(b.y + b.h).toBeLessThanOrEqual(H);
+        expect(b.x + b.w).toBeLessThanOrEqual(576);
+        expect(b.y + b.h).toBeLessThanOrEqual(288);
       }
-      for (const t of p.texts) expect(new TextEncoder().encode(t.content).length).toBeLessThanOrEqual(999);
-      for (const i of p.list?.items ?? []) expect(new TextEncoder().encode(i).length).toBeLessThanOrEqual(63);
-      expect((p.list?.items.length ?? 0) <= 20).toBe(true);
     }
   });
 
   it('shows the data label so sample data is never mistaken for real data', () => {
-    const p = render(initialState('SAMPLE DATA', items));
-    expect(p.texts[0]!.content).toContain('SAMPLE DATA');
+    expect(hudScene(initialState('SAMPLE DATA', items)).header).toContain('SAMPLE DATA');
   });
 
-  it('clips long list names to 63 bytes', () => {
-    expect(new TextEncoder().encode(listName('é'.repeat(80))).length).toBeLessThanOrEqual(63);
-  });
-
-  it('detail screen registers a context menu with unique ids', () => {
-    let s = initialState('T', items);
-    s = reduce(reduce(s, { type: 'click', index: 0 }), { type: 'click', index: 0 });
-    const ids = render(s).menu!.map((m) => m.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.every((i) => i > 0)).toBe(true);
-  });
 });
 
 describe('controller', () => {
@@ -155,22 +142,7 @@ describe('controller', () => {
   });
 });
 
-describe('event mapping', () => {
-  it('treats a list event with no eventType as a click', () => {
-    const ev = { listEvent: { currentSelectItemIndex: 2 } } as never;
-    expect(toInput(ev)).toEqual({ type: 'click', index: 2 });
-  });
-  it('maps double click to back and menu clicks to menu', () => {
-    expect(toInput({ textEvent: { eventType: OsEventTypeList.DOUBLE_CLICK_EVENT } } as never)).toEqual({ type: 'back' });
-    expect(toInput({ menuItemClickEvent: { itemID: 2 } } as never)).toEqual({ type: 'menu', id: 2 });
-  });
-  it('ignores scroll and foreground events', () => {
-    expect(toInput({ sysEvent: { eventType: OsEventTypeList.FOREGROUND_ENTER_EVENT } } as never)).toBeUndefined();
-  });
-});
-
 import { parseItems } from '../src/validate';
-import { fitBytes } from '../src/view';
 
 describe('validation and robustness', () => {
   it('drops malformed and duplicate items instead of guessing', () => {
@@ -187,15 +159,11 @@ describe('validation and robustness', () => {
     const many = Array.from({ length: 30 }, (_, i) => ({ id: String(i), title: 't', draft: 'd' }));
     expect(parseItems({ items: many }).items).toHaveLength(20);
   });
-  it('fitBytes keeps multi-byte text under the container limit', () => {
-    expect(new TextEncoder().encode(fitBytes('日本語'.repeat(400))).length).toBeLessThanOrEqual(900);
-  });
   it('no backend and no demo: offline screen, not sample data', async () => {
-    const pages: string[] = [];
-    const c = new Controller(undefined, new SimulatedExecutor(1), { get: async () => '', set: async () => {} }, (p) => void pages.push(p.texts.map((t) => t.content).join('|')));
+    const c = new Controller(undefined, new SimulatedExecutor(1), { get: async () => '', set: async () => {} }, () => {});
     await c.start();
     expect(c.state.screen).toBe('offline');
-    expect(pages.at(-1)).toContain('No backend set');
+    expect(hudScene(c.state).lines.join('\n')).toContain('No backend set');
   });
   it('a failing source shows offline and Try again recovers', async () => {
     let fail = true;
@@ -240,9 +208,8 @@ describe('honest receipts', () => {
     s = reduce(reduce(s, { type: 'click', index: 0 }), { type: 'click', index: 0 });
     s = reduce(s, { type: 'click', index: 0 });
     s = finishRun(s, { ok: true, ref: 'recorded-ab12' });
-    const text = render(s).texts.map((t) => t.content).join('\n');
-    expect(text).toContain('Recorded');
-    expect(text).toContain('Nothing was sent');
-    expect(text).not.toContain('Done:');
+    const sc = hudScene(s);
+    expect(sc.title).toBe('RECORDED');
+    expect(sc.lines.join('\n')).toContain('Nothing was sent');
   });
 });

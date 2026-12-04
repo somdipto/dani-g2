@@ -1,0 +1,75 @@
+[
+  {
+    "steps": [
+      "intro",
+      "brief",
+      "rail-anatomy"
+    ],
+    "text": "This is Dani on G2. It lines up the actions that need my OK: Telegram, Gmail, calendar and files. This is sample data, not a real inbox. Watch the ring on the right: it counts what is waiting at each source."
+  },
+  {
+    "steps": [
+      "queue",
+      "filter-tg",
+      "filter-mail",
+      "filter-drive",
+      "filter-all"
+    ],
+    "text": "Turn the dial and the ring rolls to a source. The queue narrows to just that one."
+  },
+  {
+    "steps": [
+      "open-tg",
+      "tg-done",
+      "tg-one-left"
+    ],
+    "text": "Open a draft and I see exactly what Dani will send. One click approves it, and the count drops."
+  },
+  {
+    "steps": [
+      "tg-clear",
+      "tg-empty",
+      "filter-mail2",
+      "open-mail",
+      "mail-done",
+      "open-mail2",
+      "mail-rejected"
+    ],
+    "text": "Now Gmail. I approve one, and reject the other. Rejecting drops it and logs it."
+  },
+  {
+    "steps": [
+      "filter-cal",
+      "open-cal",
+      "cal-done",
+      "filter-drive2",
+      "open-drive",
+      "drive-error",
+      "drive-done"
+    ],
+    "text": "Calendar, then Drive. This share fails on purpose in the simulator, so you can see the failure path. I retry from the glasses and it goes through."
+  },
+  {
+    "steps": [
+      "done",
+      "receipts"
+    ],
+    "text": "When the queue is clear, the dial disappears. Receipts show what ran and what I rejected. Still sample data."
+  },
+  {
+    "steps": [
+      "lan-brief",
+      "lan-queue",
+      "lan-detail",
+      "lan-recorded"
+    ],
+    "text": "Now the desktop link. The app reads its queue from a backend on the local network. The header says live, not sample data. These are two test items I posted by hand. Approve goes back to the desktop, which only records it here. Nothing was sent."
+  },
+  {
+    "steps": [
+      "lan-token",
+      "lan-down"
+    ],
+    "text": "If the token is wrong, or the desktop is off, the glasses say so in plain words and offer retry. Nothing runs without my click."
+  }
+]
