@@ -101,6 +101,18 @@ Everything is configured in `.env`:
 
 On a phone, the app can only call hosts listed under `permissions` in `app.json`. It lists `http://127.0.0.1:8787` for local work. Add your own HTTPS backend URL there before you pack the app for a real device.
 
+### Link to your desktop app (same Wi-Fi)
+
+The glasses app talks to the desktop over plain HTTP on your local network. No account, no cloud, no cost.
+
+1. On the desktop, run the backend with a token so it listens on the network (`DANI_TOKEN` set means it binds `0.0.0.0`): `DANI_TOKEN=pick-a-secret npm start`.
+2. Find the desktop's LAN IP (for example `192.168.1.20`) and allow it in the app: `npm run lan -- 192.168.1.20`. This adds `http://192.168.1.20:8787` to the network whitelist in `app.json`.
+3. Build and install, or open it in the simulator: `http://127.0.0.1:5173/?backend=http://192.168.1.20:8787&token=pick-a-secret`.
+
+The phone running the Even App and the desktop must be on the same network. Keep the token set: anyone on the Wi-Fi who knows the address can otherwise read the queue.
+
+**What the desktop app must provide** (this is the whole contract, see Backend contract below): `GET /queue` returns pending actions as `{ "items": ActionItem[], "voice": boolean }`; `POST /actions/{id}/approve` performs the action and returns `{ "ref": "..." }`; `POST /actions/{id}/skip` and `/reject` record the decision; `POST /actions/{id}/dictate` is optional (WAV in, `{ "draft": "..." }` out, 501 if unsupported). Every call carries `authorization: Bearer <token>`. If the desktop app serves these routes itself, it needs no separate `server/`. Until a handler is wired (`DANI_HANDLER_URL`), approve only records the decision and the glasses say so.
+
 ### Demo mode (no keys, no accounts)
 
 `?demo=1` loads synthetic items from `public/queue.sample.json` (a Telegram reply, a Telegram digest, mail, calendar and file actions) and a simulated executor that sends nothing and touches no account. The header says `SAMPLE DATA`. The simulated voice flow ignores the recording and returns a fixed sentence. One file share fails once on purpose so the retry screen can be shown.

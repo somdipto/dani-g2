@@ -11,6 +11,7 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "lan": "node scripts/set-lan.mjs",
     "sim": "evenhub-simulator \"http://127.0.0.1:5173/?demo=1\" --automation-port 9898",
     "demo": "node scripts/demo.mjs",
     "start": "node server/index.mjs",
