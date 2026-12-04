@@ -95,5 +95,7 @@ export function toInput(event: EvenHubEvent): Input | undefined {
   const index = 'currentSelectItemIndex' in inner ? (inner.currentSelectItemIndex ?? 0) : 0;
   if (type === OsEventTypeList.CLICK_EVENT) return { type: 'click', index };
   if (type === OsEventTypeList.DOUBLE_CLICK_EVENT) return { type: 'back' };
+  // Press start fires once per long-press, at the hold threshold, so one press moves the notch exactly one stop.
+  if (type === OsEventTypeList.LONG_PRESS_EVENT) return { type: 'cycle' };
   return undefined;
 }

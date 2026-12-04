@@ -1,67 +1,127 @@
 [
   {
     "file": "01-brief.png",
-    "caption": "Dani sorted your inbox, calendar and files overnight. Four actions need your OK.",
+    "caption": "The Notch: a rail down the right edge of the G2's monochrome display. One color, 576x288 pixels.",
     "hold": 4
   },
   {
-    "file": "02-queue.png",
-    "caption": "Open the review queue.",
+    "file": "02-rail-anatomy.png",
+    "caption": "One cell per source: TG, MAIL, CAL, DRIVE. The number under each is how many actions wait there. 2+2+1+1 = the 6 waiting.",
+    "hold": 6
+  },
+  {
+    "file": "03-queue.png",
+    "caption": "Open the queue: every source mixed in one list.",
     "hold": 3
   },
   {
-    "file": "03-detail.png",
-    "caption": "Open the first draft. Nothing sends until you approve it.",
+    "file": "04-filter-tg.png",
+    "caption": "Long-press the touch bar. The notch lights the next source: >TG<.",
+    "hold": 4
+  },
+  {
+    "file": "05-filter-mail.png",
+    "caption": "The queue narrows to just that source. Counts for the others stay on the rail.",
+    "hold": 4
+  },
+  {
+    "file": "06-filter-drive.png",
+    "caption": "Keep pressing to walk the rail: CAL, then DRIVE.",
+    "hold": 3
+  },
+  {
+    "file": "07-filter-all.png",
+    "caption": "One more press and you are back to everything.",
+    "hold": 3
+  },
+  {
+    "file": "08-open-tg.png",
+    "caption": "Filter to TG and open the launch-group reply. The header says what you are looking at: TG only.",
+    "hold": 4
+  },
+  {
+    "file": "09-tg-done.png",
+    "caption": "One click approves. Watch the rail when we go back: TG drops from 2 to 1.",
+    "hold": 4
+  },
+  {
+    "file": "10-tg-one-left.png",
+    "caption": "TG now shows 1. The rail always adds up to what is left.",
+    "hold": 4
+  },
+  {
+    "file": "11-tg-clear.png",
+    "caption": "The channel digest: one glance, one click to mark it read.",
+    "hold": 3
+  },
+  {
+    "file": "12-tg-empty.png",
+    "caption": "TG is clear. An empty source says so, and tells you how to move on.",
+    "hold": 4
+  },
+  {
+    "file": "13-filter-mail2.png",
+    "caption": "Long-press. The notch skips empty sources and lands on MAIL.",
+    "hold": 3
+  },
+  {
+    "file": "14-open-mail.png",
+    "caption": "The Q3 invoice reply, drafted from your inbox.",
+    "hold": 3
+  },
+  {
+    "file": "15-mail-done.png",
+    "caption": "Approve. Every action leaves a receipt.",
+    "hold": 3
+  },
+  {
+    "file": "16-open-mail2.png",
+    "caption": "One left in MAIL: the webinar decline.",
+    "hold": 3
+  },
+  {
+    "file": "17-mail-rejected.png",
+    "caption": "Not this one. Reject it right from the glasses.",
+    "hold": 3
+  },
+  {
+    "file": "18-filter-cal.png",
+    "caption": "MAIL is clear too. Long-press to CAL.",
+    "hold": 3
+  },
+  {
+    "file": "19-open-cal.png",
+    "caption": "Move Thursday's sync to 3pm.",
+    "hold": 3
+  },
+  {
+    "file": "20-cal-done.png",
+    "caption": "Approve. The move lands on your calendar, and CAL ticks to zero.",
+    "hold": 3
+  },
+  {
+    "file": "21-filter-drive2.png",
+    "caption": "CAL clear. Last stop: DRIVE.",
+    "hold": 3
+  },
+  {
+    "file": "22-open-drive.png",
+    "caption": "Share the roadmap deck.",
+    "hold": 3
+  },
+  {
+    "file": "23-drive-error.png",
+    "caption": "Approvals can fail. The monochrome screen says why and offers a retry. (This run fails on purpose in the simulator.)",
     "hold": 5
   },
   {
-    "file": "04-running.png",
-    "caption": "Approve with one click on the temple or ring.",
-    "hold": 3
-  },
-  {
-    "file": "05-receipt.png",
-    "caption": "Done. Every action leaves a receipt.",
+    "file": "24-drive-done.png",
+    "caption": "Retry from the temple. It goes through, and DRIVE ticks down to zero.",
     "hold": 4
   },
   {
-    "file": "06-queue2.png",
-    "caption": "Back to the queue: three left.",
-    "hold": 3
-  },
-  {
-    "file": "07-detail2.png",
-    "caption": "Open the file-share request.",
-    "hold": 3
-  },
-  {
-    "file": "08-error.png",
-    "caption": "Approve it. This run fails on purpose (simulated), so you can see the failure path.",
-    "hold": 4
-  },
-  {
-    "file": "09-retried.png",
-    "caption": "Retry from the glasses.",
-    "hold": 4
-  },
-  {
-    "file": "10-detail3.png",
-    "caption": "Next: a calendar change.",
-    "hold": 3
-  },
-  {
-    "file": "11-rejected.png",
-    "caption": "Not sure? Reject or skip. Dani drops it and logs it.",
-    "hold": 4
-  },
-  {
-    "file": "12-last.png",
-    "caption": "Skip the last one.",
-    "hold": 3
-  },
-  {
-    "file": "13-receipts.png",
-    "caption": "Queue clear. Receipts list what ran, what was skipped, what was rejected.",
-    "hold": 4
+    "file": "25-done.png",
+    "caption": "Queue clear. When nothing waits, the notch disappears. That is the whole idea: glance, filter, act, move on.",
+    "hold": 5
   }
 ]

@@ -14,12 +14,16 @@ export interface State {
   failure?: string;
   /** Last receipt, shown on the receipt screen. */
   last?: Receipt;
+  /** Notch rail source filter: only this app's items show in the queue. Undefined shows all. */
+  filter?: string;
 }
 
 export type Input =
   | { type: 'click'; index: number }
   | { type: 'back' }
-  | { type: 'menu'; id: number };
+  | { type: 'menu'; id: number }
+  /** Long-press: move the notch rail selection to the next source that has pending items. */
+  | { type: 'cycle' };
 
 export const MENU = { approve: 1, skip: 2, reject: 3, voice: 4 } as const;
 export const DETAIL_ACTIONS = ['Approve', 'Skip', 'Reject'] as const;
@@ -44,15 +48,33 @@ export function initialState(label: string, items: ActionItem[], receipts: Recei
   };
 }
 
+/** Apps the notch rail knows about, in rail order. */
+export const RAIL_APPS = ['telegram', 'gmail', 'calendar', 'drive'] as const;
+
+/** Pending items under the current notch filter. */
+export function visible(s: State): ActionItem[] {
+  return s.filter ? s.pending.filter((i) => i.app === s.filter) : s.pending;
+}
+
 export function openItem(s: State): ActionItem | undefined {
-  return s.pending[s.current];
+  return visible(s)[s.current];
+}
+
+/** Next notch selection: the next app with pending items in rail order; after the last one, back to ALL. */
+export function nextFilter(s: State): string | undefined {
+  const present = RAIL_APPS.filter((a) => s.pending.some((i) => i.app === a));
+  if (!present.length) return undefined;
+  if (s.filter === undefined) return present[0];
+  // A drained source keeps its rail position, so the press after it still lands on the next app, not ALL.
+  const i = (RAIL_APPS as readonly string[]).indexOf(s.filter);
+  return present.find((a) => (RAIL_APPS as readonly string[]).indexOf(a) > i);
 }
 
 function settle(s: State, outcome: Outcome, ref: string, now: Date): State {
   const item = openItem(s);
   if (!item) return s;
   const receipt: Receipt = { itemId: item.id, title: item.title, outcome, ref, at: now.toISOString() };
-  const pending = s.pending.filter((_, i) => i !== s.current);
+  const pending = s.pending.filter((p) => p.id !== item.id);
   return {
     ...s,
     pending,
@@ -70,14 +92,16 @@ export function reduce(s: State, input: Input, now = new Date()): State {
     case 'offline':
       return s; // the controller reloads on click
     case 'brief':
+      if (input.type === 'cycle') return { ...s, filter: nextFilter(s), current: 0 };
       if (input.type === 'click') {
         if (input.index === 0) return { ...s, screen: s.pending.length ? 'queue' : 'brief' };
         if (input.index === 1) return { ...s, screen: 'receipts' };
       }
       return s; // index 2 is Refresh, handled by the controller
     case 'queue':
+      if (input.type === 'cycle') return { ...s, filter: nextFilter(s), current: 0 };
       if (input.type === 'back') return { ...s, screen: 'brief' };
-      if (input.type === 'click' && s.pending[input.index]) return { ...s, current: input.index, screen: 'detail' };
+      if (input.type === 'click' && visible(s)[input.index]) return { ...s, current: input.index, screen: 'detail' };
       return s;
     case 'receipts':
       return input.type === 'back' || input.type === 'click' ? { ...s, screen: 'brief' } : s;

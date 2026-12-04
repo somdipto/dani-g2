@@ -33,6 +33,7 @@ describe('demo script', () => {
       for (const action of step.actions) {
         const before = app.state.screen;
         if (action === 'down') highlight++;
+        else if (action === 'long_press') await app.handle({ type: 'cycle' });
         else await app.handle({ type: 'click', index: highlight });
         if (app.state.screen !== before) highlight = 0;
       }
@@ -41,8 +42,8 @@ describe('demo script', () => {
       expect(render(app.state).texts.length).toBeGreaterThan(0);
     }
     expect(app.state.pending).toHaveLength(0);
-    expect(app.state.receipts.map((r) => r.outcome)).toEqual(['done', 'done', 'done', 'done', 'rejected', 'skipped']);
-    expect(app.state.receipts.map((r) => r.itemId)).toEqual(['s-t1', 's-t2', 's-1', 's-3', 's-2', 's-4']);
+    expect(app.state.receipts.map((r) => r.outcome)).toEqual(['done', 'done', 'done', 'rejected', 'done', 'done']);
+    expect(app.state.receipts.map((r) => r.itemId)).toEqual(['s-t1', 's-t2', 's-1', 's-4', 's-2', 's-3']);
     expect(app.state.pending.length + app.state.receipts.length).toBe(6);
   });
 });
