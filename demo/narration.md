@@ -10,3 +10,5 @@ The captioned video is demo/dani-g2-demo.mp4. These lines match its screens, in 
 6. For anything I am unsure about, I reject or skip. Dani drops it and logs it.
 7. When the queue is clear, the receipts screen shows what ran, what I skipped and what I rejected.
 8. Nothing runs without my click. That is the whole idea: Dani does the work, I keep the decision.
+9. Receipts show what ran, in order. This is still sample data.
+10. Last, the app linked to a backend over the local network. The header says LIVE. Two test items I posted by hand. Approve goes back to the backend, which only records it here. A wrong token or an unreachable desktop gets a plain message and a Retry.

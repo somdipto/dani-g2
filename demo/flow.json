@@ -252,5 +252,16 @@
     ],
     "wait": 700,
     "name": "done"
+  },
+  {
+    "name": "receipts",
+    "actions": [
+      "double_click",
+      "click"
+    ],
+    "wait": 1800,
+    "hold": 5,
+    "caption": "Receipts: what ran, in order. Still the sample data from this run.",
+    "expect": "receipts"
   }
 ]

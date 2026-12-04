@@ -2,7 +2,7 @@
 // Needs: `npm run dev` and a simulator in demo mode with --automation-port 9898 (`npm run sim`).
 // Plays demo/flow.json (tests/demo-flow.test.ts replays the same file against the app, so it cannot drift).
 // Output: demo/steps/NN-name.png and demo/steps.json (captions + hold times for make-video.sh).
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const BASE = process.env.SIM ?? 'http://127.0.0.1:9898';
 const OUT = 'demo/steps';
@@ -27,6 +27,12 @@ for (const f of flow) {
   const file = `${String(++n).padStart(2, '0')}-${f.name}.png`;
   await shot(file);
   steps.push({ file, caption: f.caption, hold: f.hold });
+}
+// Closing part: real captures of the app linked to a backend over the network (demo/lan, captions in demo/lan.json).
+// They are stills of a run against server/ (see README, "Link to your desktop app"); the items were posted by hand.
+for (const l of JSON.parse(await readFile('demo/lan.json', 'utf8'))) {
+  await copyFile(`demo/lan/${l.file}`, `${OUT}/${String(++n).padStart(2, '0')}-${l.file}`);
+  steps.push({ file: `${String(n).padStart(2, '0')}-${l.file}`, caption: l.caption, hold: l.hold });
 }
 await writeFile('demo/steps.json', JSON.stringify(steps, null, 2));
 console.log(`saved ${steps.length} steps in ${OUT}`);
