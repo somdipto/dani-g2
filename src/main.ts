@@ -3,7 +3,7 @@ import { HttpExecutor, HttpSource, SampleSource, SimulatedExecutor } from './ada
 import { Controller } from './controller';
 import { GlassesView, toGesture } from './glasses';
 import { DemoMic, GlassesMic } from './mic';
-import { encodeTiles, hudScene, renderHud, thetaFor } from './hud';
+import { encodeTiles, hudScene, renderHud, setHudLayout, thetaFor, type HudLayout } from './hud';
 import { render } from './view';
 
 const logEl = document.getElementById('log');
@@ -19,6 +19,8 @@ async function boot() {
   const backend = params.get('backend')?.replace(/\/+$/, ''); // ?backend=http://host:8787&token=...
   const token = params.get('token') ?? undefined;
   const demo = params.get('demo') === '1';
+  const layout = params.get('layout');
+  if (layout) setHudLayout(layout as HudLayout);
   const source = backend ? new HttpSource(backend, token) : demo ? new SampleSource() : undefined;
   const executor = backend ? new HttpExecutor(backend, token) : new SimulatedExecutor(900, ['s-3']);
   log(backend ? `backend: ${backend}` : demo ? 'demo mode: made-up SAMPLE items, simulated executor' : 'no backend set');

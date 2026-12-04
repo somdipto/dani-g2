@@ -23,8 +23,16 @@ export interface ReceiptRow {
   title: string;
 }
 
+export type HudLayout = 'lines' | 'spotlight' | 'ticker' | 'icons';
+let hudLayout: HudLayout = 'lines';
+/** Left-side layout experiment, chosen with ?layout= (Som is picking one). */
+export function setHudLayout(l: HudLayout) {
+  hudLayout = l;
+}
+
 export interface HudScene {
   screen: string;
+  layout?: HudLayout;
   header: string;
   title: string;
   lines: string[];
@@ -57,7 +65,7 @@ export function hudScene(s: State, cur: HudCursor = {}): HudScene {
   const totalWaiting = s.pending.length;
   const selected = s.filter ? RAIL_APPS.indexOf(s.filter as (typeof RAIL_APPS)[number]) : -1;
   const settled = s.receipts.length;
-  const base = { screen: s.screen as string, perSource, selected, totalWaiting, dial: totalWaiting > 0, actionIndex: cur.action ?? 0 };
+  const base = { screen: s.screen as string, layout: hudLayout, perSource, selected, totalWaiting, dial: totalWaiting > 0, actionIndex: cur.action ?? 0 };
   const item = openItem(s);
   switch (s.screen) {
     case 'offline':
@@ -259,14 +267,46 @@ export function renderHud(sc: HudScene, theta = thetaFor(sc.selected)): Buf {
   }
 
   if (sc.screen === 'queue' && sc.rows?.length) {
-    // one clean line per item; the cursor is a hairline bar, not a box
-    sc.rows.forEach((row, n) => {
-      const y = 84 + n * 34;
-      const isCur = n === (sc.rowCursor ?? 0);
-      if (isCur) b.line(16, y - 4, 16, y + 16, 2, 255);
-      b.text(row.title, 30, y, f.body, isCur ? 255 : 160);
-    });
-    if (sc.moreBelow) b.text(`+${sc.moreBelow}`, 30, 84 + sc.rows.length * 34 + 4, f.micro, 120, 2);
+    const cur = sc.rowCursor ?? 0;
+    const row = sc.rows[cur] ?? sc.rows[0]!;
+    if (sc.layout === 'spotlight') {
+      // one item, large; the previous and next fade in above and below
+      const prev = sc.rows[cur - 1];
+      const next = sc.rows[cur + 1];
+      if (prev) b.text(prev.title, 16, 96, f.micro, 70, 1);
+      b.text(row.title, 16, 134, f.body, 255);
+      b.text(`from ${row.from}`, 16, 162, f.micro, 140, 1);
+      if (next) b.text(next.title, 16, 200, f.micro, 70, 1);
+      sc.rows.forEach((_, n) => b.line(6, 96 + n * 12, 6, 104 + n * 12, 1, n === cur ? 255 : 45));
+    } else if (sc.layout === 'ticker') {
+      // a single tape: what is now, then what is next, nothing else
+      b.text(row.title, 16, 118, f.body, 255);
+      b.text(`from ${row.from}`, 16, 146, f.micro, 140, 1);
+      const next = sc.rows[cur + 1];
+      if (next) b.text(`then: ${next.title}`, 16, 186, f.body, 80);
+      b.line(16, 222, 16 + sc.rows.length * 18, 222, 1, 60);
+      b.line(22 + cur * 18, 218, 22 + cur * 18, 226, 2, 220);
+    } else if (sc.layout === 'icons') {
+      // icon-first: only the highlighted item gets words
+      sc.rows.forEach((r, n) => {
+        const y = 84 + n * 44;
+        const isCur = n === cur;
+        if (r.app >= 0) drawIcon(b, r.app, 16, y, isCur ? 255 : 80);
+        if (isCur) {
+          b.text(r.title, 60, y + 2, f.body, 255);
+          b.text(r.from, 60, y + 26, f.micro, 140, 1);
+        }
+      });
+    } else {
+      // one clean line per item; the cursor is a hairline bar, not a box
+      sc.rows.forEach((r, n) => {
+        const y = 84 + n * 34;
+        const isCur = n === cur;
+        if (isCur) b.line(16, y - 4, 16, y + 16, 2, 255);
+        b.text(r.title, 30, y, f.body, isCur ? 255 : 160);
+      });
+      if (sc.moreBelow) b.text(`+${sc.moreBelow}`, 30, 84 + sc.rows.length * 34 + 4, f.micro, 120, 2);
+    }
   } else if (sc.screen === 'receipts' && sc.receiptRows?.length) {
     sc.receiptRows.forEach((row, n) => {
       const y = 84 + n * 32;
