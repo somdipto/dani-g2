@@ -71,7 +71,7 @@ describe('notch filter', () => {
 });
 
 describe('notch rail view', () => {
-  it('draws one icon card per source inside the display, with counts over the whole queue', () => {
+  it('draws one icon card per source inside the display, with pixel-drawn counts over the whole queue', () => {
     let s = initialState('TEST', items);
     s = reduce(s, { type: 'click', index: 0 });
     s = reduce(s, { type: 'cycle' }); // telegram selected
@@ -84,19 +84,22 @@ describe('notch rail view', () => {
       expect(tile.y + tile.h).toBeLessThanOrEqual(288);
       expect(tile.data.length).toBeGreaterThan(100); // a real PNG, not a placeholder
     }
-    const counts = p.texts.filter((t) => t.name.startsWith('rail-n-'));
-    expect(counts).toHaveLength(4);
-    expect(counts.find((t) => t.name === 'rail-n-telegram')!.content).toBe('2');
-    expect(counts.find((t) => t.name === 'rail-n-gmail')!.content).toBe('1');
-    expect(counts.find((t) => t.name === 'rail-n-drive')!.content).toBe('0');
-    for (const c of counts) {
-      expect(c.h).toBeGreaterThanOrEqual(32); // shorter containers render a truncation block
-      expect(c.x + c.w).toBeLessThanOrEqual(W);
-    }
+    // every card carries its own count digit, so a different count is a different tile
+    expect(tiles[0]!.data).not.toBe(tiles[3]!.data); // telegram 2 vs drive 0
     // the selected source's card differs from an unselected one with the same pending state
     expect(tiles[0]!.data).not.toBe(tiles[1]!.data);
     // an empty source is dithered gray: its card differs from a live unselected one
     expect(tiles[3]!.data).not.toBe(tiles[1]!.data);
+    // no separate count text cells: the digit is drawn inside the tile
+    expect(p.texts.filter((t) => t.name.startsWith('rail-'))).toHaveLength(0);
+  });
+
+  it('re-renders a card when its count changes', () => {
+    let s = initialState('TEST', items);
+    const before = render(s).images!.find((t) => t.name === 'rail-telegram')!.data;
+    s = { ...s, pending: s.pending.filter((i) => i.id !== 't1') };
+    const after = render(s).images!.find((t) => t.name === 'rail-telegram')!.data;
+    expect(after).not.toBe(before);
   });
 
   it('drops the rail entirely when nothing is pending', () => {

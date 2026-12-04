@@ -6,7 +6,7 @@
   },
   {
     "file": "02-rail-anatomy.png",
-    "caption": "One icon card per source: Telegram, Gmail, Calendar, Drive. The number under each card is how many actions wait there. 2+2+1+1 = the 6 waiting.",
+    "caption": "One icon card per source: Telegram, Gmail, Calendar, Drive. The number in each card is how many actions wait there. 2+2+1+1 = the 6 waiting.",
     "hold": 6
   },
   {
@@ -16,7 +16,7 @@
   },
   {
     "file": "04-filter-tg.png",
-    "caption": "Long-press the touch bar. The notch lights the next source: the Telegram card gets a double border.",
+    "caption": "Long-press the touch bar. The notch lights the next source: the Telegram card gets a target bracket.",
     "hold": 4
   },
   {

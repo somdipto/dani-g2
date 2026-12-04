@@ -66,31 +66,30 @@ const APP_TAG: Record<string, string> = { gmail: 'MAIL', calendar: 'CAL', drive:
 const tag = (app?: string) => (app ? (APP_TAG[app] ?? app.slice(0, 5).toUpperCase()) : 'TASK');
 
 /**
- * The notch: a right-edge rail of icon cards, one per source, with the pending count
- * under each card. The selected source (the long-press filter) gets a double border;
- * a source with nothing waiting is dithered gray. Counts cover the whole queue, so
- * the rail never changes when a filter is on. Empty queue: no rail at all.
+ * The notch: a right-edge rail of icon cards, one per source, Stark-HUD style for the
+ * monochrome display. Each card is one bitmap tile: hairline border, a 28 px icon, and
+ * the source's pending count as a pixel-drawn digit under the icon (the display font's
+ * digits render soft at this size; pixels are exact). The selected source (long-press
+ * filter) gets a corner-bracket reticle; a source with nothing waiting goes dither gray.
+ * Counts cover the whole queue, so the rail never changes when a filter is on. Empty
+ * queue: no rail at all.
  */
 function rail(s: State): { texts: TextBox[]; images: ImageBox[] } {
   if (!s.pending.length) return { texts: [], images: [] };
-  const texts: TextBox[] = [];
   const images: ImageBox[] = [];
   RAIL_APPS.forEach((app, i) => {
     const n = s.pending.filter((p) => p.app === app).length;
     const sel = s.filter === app;
-    const y = i * 70;
     images.push({
       name: `rail-${app}`,
       x: W - RAIL_W + (RAIL_W - TILE_W) / 2,
-      y,
+      y: i * 70,
       w: TILE_W,
       h: TILE_H,
-      data: TILES[i]![sel ? 'sel' : n === 0 ? 'dim' : 'on']!,
+      data: TILES[i]![sel ? 'sel' : n === 0 ? 'dim' : 'on']![Math.min(n, 9)]!,
     });
-    // h 36: containers shorter than 36 px render a truncation block instead (probed).
-    texts.push({ name: `rail-n-${app}`, x: W - RAIL_W + (RAIL_W - 28) / 2, y: y + TILE_H + 1, w: 28, h: 36, content: String(n) });
   });
-  return { texts, images };
+  return { texts: [], images };
 }
 
 function header(s: State, right = ''): TextBox {
