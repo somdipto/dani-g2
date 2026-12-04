@@ -121,7 +121,8 @@ The phone running the Even App and the desktop must be on the same network. Keep
 npm run dev
 npm run sim        # Even Hub simulator in demo mode (Linux: scripts/sim-linux.sh)
 npm run demo       # plays demo/flow.json against the simulator and saves screenshots
-sh scripts/make-video.sh
+npx tsx scripts/render-frames.ts /tmp/fr   # renders every screen with the app's own HUD code, ring turn included
+python3 scripts/make-video.py /tmp/fr        # 1080p video with voice-over (needs ffmpeg, Pillow, piper-tts + a Piper voice model; lines in demo/voiceover.json)
 ```
 
 With no `?backend=` and no `?demo=1` the app shows "NOT CONNECTED". It never falls back to fake data.

@@ -1,32 +1,26 @@
 [
   {
-    "file": "01-live-brief.png",
     "caption": "Now linked to a desktop backend over the local network. The header says LIVE, not SAMPLE DATA. Two test items, posted by hand to the backend.",
-    "hold": 5
+    "name": "lan-brief"
   },
   {
-    "file": "02-live-queue.png",
     "caption": "The queue is read from the desktop: GET /queue over Wi-Fi with a token.",
-    "hold": 4
+    "name": "lan-queue"
   },
   {
-    "file": "03-live-detail.png",
     "caption": "Same detail screen, now fed by the desktop.",
-    "hold": 4
+    "name": "lan-detail"
   },
   {
-    "file": "04-live-recorded.png",
     "caption": "Approve goes back to the desktop. No handler is set in this test, so it only records the decision and says Nothing was sent.",
-    "hold": 6
+    "name": "lan-recorded"
   },
   {
-    "file": "05-wrong-token.png",
     "caption": "Wrong token: the glasses say so in plain words and offer Retry.",
-    "hold": 4
+    "name": "lan-token"
   },
   {
-    "file": "06-unreachable.png",
     "caption": "Desktop off or off the network: Dani says it cannot reach it, and nothing is lost.",
-    "hold": 5
+    "name": "lan-down"
   }
 ]
