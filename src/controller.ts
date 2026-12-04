@@ -56,7 +56,7 @@ export class Controller {
       } catch (e) {
         const why = e instanceof Error ? e.message : 'unknown error';
         this.log(`load failed: ${why}`);
-        this.state = offlineState('OFFLINE', `Could not load the queue: ${why}`, this.receipts);
+        this.state = offlineState('OFFLINE', why, this.receipts);
       }
     }
     await this.push();

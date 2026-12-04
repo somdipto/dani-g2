@@ -61,7 +61,7 @@ export function hudScene(s: State, cur: HudCursor = {}): HudScene {
   const item = openItem(s);
   switch (s.screen) {
     case 'offline':
-      return { ...base, header: `${s.label} · OFFLINE`, title: 'BACKEND OFFLINE', lines: [(s.failure ?? '').slice(0, 38), 'click to retry'], actions: ['RETRY'], dial: false };
+      return { ...base, header: s.label === 'OFFLINE' ? 'OFFLINE' : `${s.label} · OFFLINE`, title: 'BACKEND OFFLINE', lines: [clipWords(s.failure ?? '', 38), 'click to retry'], actions: ['RETRY'], dial: false };
     case 'brief':
       return totalWaiting === 0
         ? { ...base, header: `${s.label} · 0 WAITING`, title: 'QUEUE CLEAR', lines: [`${settled} settled · nothing waiting`, 'the dial appears when something needs you'], actions: ['REVIEW QUEUE', 'RECEIPTS', 'REFRESH'] }
