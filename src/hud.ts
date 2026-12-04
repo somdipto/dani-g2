@@ -104,7 +104,7 @@ export function hudScene(s: State, cur: HudCursor = {}): HudScene {
     case 'running':
       return { ...base, header: s.label, title: 'RUNNING', lines: ['applying your OK'], actions: [] };
     case 'error':
-      return { ...base, header: `${s.label} · FAILED`, title: 'DID NOT RUN', lines: [(s.failure ?? '').slice(0, 38)], actions: ['RETRY', 'SKIP IT'] };
+      return { ...base, header: `${s.label} · FAILED`, title: 'DID NOT RUN', lines: [(s.failure ?? '').slice(0, 46)], actions: ['RETRY', 'SKIP IT'] };
     case 'receipt': {
       const r = s.last;
       const recorded = !!r && r.outcome === 'done' && r.ref.startsWith('recorded-');
