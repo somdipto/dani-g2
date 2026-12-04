@@ -23,16 +23,8 @@ export interface ReceiptRow {
   title: string;
 }
 
-export type HudLayout = 'lines' | 'spotlight' | 'ticker' | 'icons';
-let hudLayout: HudLayout = 'lines';
-/** Left-side layout experiment, chosen with ?layout= (Som is picking one). */
-export function setHudLayout(l: HudLayout) {
-  hudLayout = l;
-}
-
 export interface HudScene {
   screen: string;
-  layout?: HudLayout;
   header: string;
   title: string;
   lines: string[];
@@ -65,7 +57,7 @@ export function hudScene(s: State, cur: HudCursor = {}): HudScene {
   const totalWaiting = s.pending.length;
   const selected = s.filter ? RAIL_APPS.indexOf(s.filter as (typeof RAIL_APPS)[number]) : -1;
   const settled = s.receipts.length;
-  const base = { screen: s.screen as string, layout: hudLayout, perSource, selected, totalWaiting, dial: totalWaiting > 0, actionIndex: cur.action ?? 0 };
+  const base = { screen: s.screen as string, perSource, selected, totalWaiting, dial: totalWaiting > 0, actionIndex: cur.action ?? 0 };
   const item = openItem(s);
   switch (s.screen) {
     case 'offline':
@@ -252,8 +244,9 @@ function bracket(b: Buf, x0: number, y0: number, x1: number, y1: number, a = 10,
 
 const F = () => ({ title: FONTS.title!, body: FONTS.body!, micro: FONTS.micro!, num: FONTS.num! });
 
-/** Renders one frame of the HUD. theta is the live ring rotation (animate toward thetaFor(selected)). */
-export function renderHud(sc: HudScene, theta = thetaFor(sc.selected)): Buf {
+/** Renders one frame of the HUD. theta is the live ring rotation (animate toward thetaFor(selected)).
+ *  slide is the queue cursor transition: pixels the spotlight item has left to settle. */
+export function renderHud(sc: HudScene, theta = thetaFor(sc.selected), slide = 0): Buf {
   const b = new Buf();
   const f = F();
   // header
@@ -262,51 +255,26 @@ export function renderHud(sc: HudScene, theta = thetaFor(sc.selected)): Buf {
   // title: big only on the brief screen; everywhere else it is quiet caps
   if (sc.screen === 'brief' || sc.screen === 'receipt') {
     b.text(sc.title, 16, 38, f.title, 255, 1);
-  } else if (sc.title) {
+  } else if (sc.title && sc.screen !== 'detail') {
     b.text(sc.title, 16, 42, f.body, 220, 3);
   }
 
   if (sc.screen === 'queue' && sc.rows?.length) {
+    // spotlight: one item large, the previous and next ghosted above and below
     const cur = sc.rowCursor ?? 0;
     const row = sc.rows[cur] ?? sc.rows[0]!;
-    if (sc.layout === 'spotlight') {
-      // one item, large; the previous and next fade in above and below
-      const prev = sc.rows[cur - 1];
-      const next = sc.rows[cur + 1];
-      if (prev) b.text(prev.title, 16, 96, f.micro, 70, 1);
-      b.text(row.title, 16, 134, f.body, 255);
-      b.text(`from ${row.from}`, 16, 162, f.micro, 140, 1);
-      if (next) b.text(next.title, 16, 200, f.micro, 70, 1);
-      sc.rows.forEach((_, n) => b.line(6, 96 + n * 12, 6, 104 + n * 12, 1, n === cur ? 255 : 45));
-    } else if (sc.layout === 'ticker') {
-      // a single tape: what is now, then what is next, nothing else
-      b.text(row.title, 16, 118, f.body, 255);
-      b.text(`from ${row.from}`, 16, 146, f.micro, 140, 1);
-      const next = sc.rows[cur + 1];
-      if (next) b.text(`then: ${next.title}`, 16, 186, f.body, 80);
-      b.line(16, 222, 16 + sc.rows.length * 18, 222, 1, 60);
-      b.line(22 + cur * 18, 218, 22 + cur * 18, 226, 2, 220);
-    } else if (sc.layout === 'icons') {
-      // icon-first: only the highlighted item gets words
-      sc.rows.forEach((r, n) => {
-        const y = 84 + n * 44;
-        const isCur = n === cur;
-        if (r.app >= 0) drawIcon(b, r.app, 16, y, isCur ? 255 : 80);
-        if (isCur) {
-          b.text(r.title, 60, y + 2, f.body, 255);
-          b.text(r.from, 60, y + 26, f.micro, 140, 1);
-        }
-      });
-    } else {
-      // one clean line per item; the cursor is a hairline bar, not a box
-      sc.rows.forEach((r, n) => {
-        const y = 84 + n * 34;
-        const isCur = n === cur;
-        if (isCur) b.line(16, y - 4, 16, y + 16, 2, 255);
-        b.text(r.title, 30, y, f.body, isCur ? 255 : 160);
-      });
-      if (sc.moreBelow) b.text(`+${sc.moreBelow}`, 30, 84 + sc.rows.length * 34 + 4, f.micro, 120, 2);
-    }
+    const prev = sc.rows[cur - 1];
+    const next = sc.rows[cur + 1];
+    if (prev) b.text(prev.title, 24, 92, f.micro, 55, 1);
+    b.text(row.title, 16, 130 + slide, f.body, 255);
+    b.text(`from ${row.from}`, 16, 160 + slide, f.micro, 150, 1);
+    if (next) b.text(next.title, 24, 198, f.micro, 55, 1);
+    // tick rail: one small mark per visible row, the current one long and bright
+    sc.rows.forEach((_, n) => {
+      const on = n === cur;
+      b.line(4, 96 + n * 12, 4 + (on ? 6 : 3), 96 + n * 12, 1, on ? 255 : 45);
+    });
+    if (sc.moreBelow) b.text(`+${sc.moreBelow} more`, 24, 220, f.micro, 90, 1);
   } else if (sc.screen === 'receipts' && sc.receiptRows?.length) {
     sc.receiptRows.forEach((row, n) => {
       const y = 84 + n * 32;
@@ -319,13 +287,25 @@ export function renderHud(sc: HudScene, theta = thetaFor(sc.selected)): Buf {
       }
       b.text(row.title, 38, y, f.body, row.outcome === 'done' ? 200 : 140);
     });
+  } else if (sc.screen === 'detail') {
+    // same hierarchy as the spotlight: caps title, dim from-line, the draft reply brightest
+    b.text(sc.title, 16, 88, f.body, 230, 3);
+    sc.lines.forEach((l, i) => {
+      const y = 126 + i * 28;
+      if (i === 0) b.text(l, 16, y, f.micro, 140, 1);
+      else if (l.startsWith('!')) b.text(l, 16, y, f.body, 255);
+      else b.text(l, 16, y, f.body, l.startsWith('reply') ? 230 : 150);
+    });
+  } else if (sc.screen === 'receipt') {
+    b.text(sc.lines[0] ?? '', 16, 100, f.body, 210);
+    if (sc.lines[1]) b.text(sc.lines[1], 16, 130, f.micro, 120, 1);
   } else {
     sc.lines.forEach((l, i) => b.text(l, 16, 88 + i * 26, f.body, i === 0 ? 210 : 140));
   }
   // action row: quiet labels; the highlighted one is brighter with a hairline underline
   if (sc.actions.length) {
     let x = 16;
-    const y = sc.screen === 'queue' ? 246 : sc.screen === 'receipts' ? 224 : 210;
+    const y = sc.screen === 'queue' ? 246 : sc.screen === 'receipts' ? 224 : sc.screen === 'detail' ? 240 : 210;
     sc.actions.forEach((a, i) => {
       const on = i === sc.actionIndex && sc.screen !== 'queue';
       const w = b.text(a, x, y, f.micro, i === sc.actionIndex ? 235 : 130, 1);

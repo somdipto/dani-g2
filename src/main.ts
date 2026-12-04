@@ -3,7 +3,7 @@ import { HttpExecutor, HttpSource, SampleSource, SimulatedExecutor } from './ada
 import { Controller } from './controller';
 import { GlassesView, toGesture } from './glasses';
 import { DemoMic, GlassesMic } from './mic';
-import { encodeTiles, hudScene, renderHud, setHudLayout, thetaFor, type HudLayout } from './hud';
+import { encodeTiles, hudScene, renderHud, thetaFor } from './hud';
 import { render } from './view';
 
 const logEl = document.getElementById('log');
@@ -19,8 +19,6 @@ async function boot() {
   const backend = params.get('backend')?.replace(/\/+$/, ''); // ?backend=http://host:8787&token=...
   const token = params.get('token') ?? undefined;
   const demo = params.get('demo') === '1';
-  const layout = params.get('layout');
-  if (layout) setHudLayout(layout as HudLayout);
   const source = backend ? new HttpSource(backend, token) : demo ? new SampleSource() : undefined;
   const executor = backend ? new HttpExecutor(backend, token) : new SimulatedExecutor(900, ['s-3']);
   log(backend ? `backend: ${backend}` : demo ? 'demo mode: made-up SAMPLE items, simulated executor' : 'no backend set');
@@ -40,7 +38,9 @@ async function boot() {
   // arrives at the front bracket, clockwise or anticlockwise by the shortest path.
   let theta = 0;
   let animating = 0;
-  const frame = (t: number) => encodeTiles(renderHud(hudScene(app.state, { queue: app.cursor, action: app.cursor }), t));
+  let slide = 0;
+  let slideAnim = 0;
+  const frame = (t: number) => encodeTiles(renderHud(hudScene(app.state, { queue: app.cursor, action: app.cursor }), t, slide));
   app.compose = () => frame(theta);
   const rotateTo = async (target: number) => {
     const delta = (((target - theta) % 360) + 540) % 360 - 180;
@@ -62,7 +62,19 @@ async function boot() {
     const g = toGesture(event);
     if (!g) return;
     void (async () => {
+      const prevCursor = app.cursor;
       await app.handleRaw(g);
+      if (app.state.screen === 'queue' && app.cursor !== prevCursor) {
+        // spotlight transition: the new item settles in from a few pixels up
+        const run = ++slideAnim;
+        for (const s of [-8, -4, 0]) {
+          slide = s;
+          await sleep(45);
+          if (run !== slideAnim) return;
+          await view.show(render(app.state, { queue: app.cursor, action: app.cursor }, frame(theta)));
+        }
+        slide = 0;
+      }
       if (g === 'long' || g === 'up' || g === 'down') await rotateTo(thetaFor(hudScene(app.state, { queue: app.cursor, action: app.cursor }).selected));
     })().catch((e) => log(`error: ${e instanceof Error ? e.message : e}`));
   });
