@@ -37,6 +37,7 @@ def compose(glasses: Image.Image, caption: str, path: str):
     can.save(path)
 
 def tts(text: str, path: str) -> float:
+    text = text.replace('Dani', 'Danny')  # spoken form; captions keep Dani
     subprocess.run([sys.executable, '-m', 'piper', '-m', MODEL, '-f', path, '--length-scale', '0.9', '--', text], check=True, capture_output=True)
     with wave.open(path) as w:
         return w.getnframes() / w.getframerate()
@@ -97,6 +98,6 @@ with wave.open(f'{WORK}/vo.wav', 'wb') as w:
 
 out = 'demo/dani-g2-demo.mp4'
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', f'{WORK}/list.txt', '-i', f'{WORK}/vo.wav',
-                '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-preset', 'fast', '-threads', '1', '-x264-params', 'rc-lookahead=10:ref=2', '-crf', '17', '-tune', 'animation', '-c:a', 'aac', '-b:a', '160k',
+                '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-preset', 'fast', '-threads', '1', '-x264-params', 'rc-lookahead=10:ref=2', '-crf', '12', '-tune', 'animation', '-c:a', 'aac', '-b:a', '160k',
                 '-shortest', '-movflags', '+faststart', out], check=True)
 print(f'wrote {out}, {t:.1f}s')
