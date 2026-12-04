@@ -39,6 +39,18 @@ describe('every screen is accepted by the Even Hub SDK validator', () => {
     });
   }
 
+  it('stays within the platform container budget: 12 total, 8 texts, 4 images', () => {
+    for (const [, state] of screens()) {
+      const p = render(state);
+      const texts = p.texts.length;
+      const lists = p.list ? 1 : 0;
+      const images = (p.images ?? []).length;
+      expect(texts + lists + images).toBeLessThanOrEqual(12);
+      expect(texts).toBeLessThanOrEqual(8);
+      expect(images).toBeLessThanOrEqual(4);
+    }
+  });
+
   it('lists never exceed 20 rows and detail menus carry the voice entry only when voice is on', () => {
     const many = Array.from({ length: 30 }, (_, i) => ({ id: `i${i}`, title: `T${i}`, from: 'F', draft: 'D' }));
     const q = reduce(initialState('LIVE', many.slice(0, 20), [], true), { type: 'click', index: 0 });

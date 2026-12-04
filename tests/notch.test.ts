@@ -71,22 +71,39 @@ describe('notch filter', () => {
 });
 
 describe('notch rail view', () => {
-  it('draws one rail cell per source inside the display, with counts over the whole queue', () => {
+  it('draws one icon card per source inside the display, with counts over the whole queue', () => {
     let s = initialState('TEST', items);
     s = reduce(s, { type: 'click', index: 0 });
     s = reduce(s, { type: 'cycle' }); // telegram selected
     const p = render(s);
-    const rail = p.texts.filter((t) => t.name.startsWith('rail-'));
-    expect(rail).toHaveLength(4);
-    for (const cell of rail) {
-      expect(cell.x).toBe(W - RAIL_W);
-      expect(cell.x + cell.w).toBeLessThanOrEqual(W);
+    const tiles = p.images ?? [];
+    expect(tiles.map((t) => t.name)).toEqual(['rail-telegram', 'rail-gmail', 'rail-calendar', 'rail-drive']);
+    for (const tile of tiles) {
+      expect(tile.x).toBeGreaterThanOrEqual(W - RAIL_W);
+      expect(tile.x + tile.w).toBeLessThanOrEqual(W);
+      expect(tile.y + tile.h).toBeLessThanOrEqual(288);
+      expect(tile.data.length).toBeGreaterThan(100); // a real PNG, not a placeholder
     }
-    expect(rail.find((t) => t.name === 'rail-telegram')!.content).toContain('2');
-    expect(rail.find((t) => t.name === 'rail-telegram')!.content).toContain('>');
-    expect(rail.find((t) => t.name === 'rail-gmail')!.content).toContain('1');
-    expect(rail.find((t) => t.name === 'rail-gmail')!.content).not.toContain('>');
-    expect(rail.find((t) => t.name === 'rail-drive')!.content).toContain('0');
+    const counts = p.texts.filter((t) => t.name.startsWith('rail-n-'));
+    expect(counts).toHaveLength(4);
+    expect(counts.find((t) => t.name === 'rail-n-telegram')!.content).toBe('2');
+    expect(counts.find((t) => t.name === 'rail-n-gmail')!.content).toBe('1');
+    expect(counts.find((t) => t.name === 'rail-n-drive')!.content).toBe('0');
+    for (const c of counts) {
+      expect(c.h).toBeGreaterThanOrEqual(32); // shorter containers render a truncation block
+      expect(c.x + c.w).toBeLessThanOrEqual(W);
+    }
+    // the selected source's card differs from an unselected one with the same pending state
+    expect(tiles[0]!.data).not.toBe(tiles[1]!.data);
+    // an empty source is dithered gray: its card differs from a live unselected one
+    expect(tiles[3]!.data).not.toBe(tiles[1]!.data);
+  });
+
+  it('drops the rail entirely when nothing is pending', () => {
+    const s = initialState('TEST', []);
+    const p = render(s);
+    expect(p.images ?? []).toHaveLength(0);
+    expect(p.texts.filter((t) => t.name.startsWith('rail-'))).toHaveLength(0);
   });
 
   it('keeps all content left of the rail', () => {

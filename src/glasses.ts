@@ -1,5 +1,7 @@
 import {
   CreateStartUpPageContainer,
+  ImageContainerProperty,
+  ImageRawDataUpdate,
   ListContainerProperty,
   ListItemContainerProperty,
   MenuContainerProperty,
@@ -47,10 +49,23 @@ export function containersFor(page: Page) {
         }),
       ]
     : [];
+  const images: ImageContainerProperty[] = (page.images ?? []).map(
+    (img) =>
+      new ImageContainerProperty({
+        xPosition: img.x,
+        yPosition: img.y,
+        width: img.w,
+        height: img.h,
+        containerID: id++,
+        containerName: img.name,
+        // no zOrderIndex: zOrderIndex 0 makes createStartUpPageContainer fail.
+      }),
+  );
   const fields = {
-    containerTotalNum: texts.length + lists.length,
+    containerTotalNum: texts.length + lists.length + images.length,
     textObject: texts,
     listObject: lists,
+    imageObject: images,
     ...(page.menu
       ? {
           menuObject: new MenuContainerProperty({
@@ -61,6 +76,16 @@ export function containersFor(page: Page) {
   };
   return fields;
 }
+
+/** Container IDs assigned to a page's images, same allocation order as containersFor. */
+export function imageUpdatesFor(page: Page): ImageRawDataUpdate[] {
+  const first = page.texts.length + (page.list ? 1 : 0) + 1;
+  return (page.images ?? []).map(
+    (img, i) => new ImageRawDataUpdate({ containerID: first + i, containerName: img.name, imageData: img.data }),
+  );
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Turns a Page description into SDK containers and sends it to the glasses. */
 export class GlassesView {
@@ -76,6 +101,12 @@ export class GlassesView {
     } else {
       const ok = await this.bridge.rebuildPageContainer(new RebuildPageContainer(fields));
       if (!ok) throw new Error('rebuildPageContainer failed');
+    }
+    // Image containers are created empty; the pixels go over as raw data, one update
+    // per container with a short gap so the bridge keeps up.
+    for (const update of imageUpdatesFor(page)) {
+      await this.bridge.updateImageRawData(update);
+      await sleep(40);
     }
   }
 }

@@ -1,4 +1,5 @@
 import { counts, detailActions, MENU, openItem, RAIL_APPS, visible, VOICE_ACTION, type State } from './store';
+import { TILE_H, TILE_W, TILES } from './tileart';
 import type { ActionItem } from './model';
 
 /** Plain description of a G2 page (576x288, monochrome). Kept free of SDK imports so it is unit-testable. */
@@ -19,8 +20,18 @@ export interface ListBox {
   h: number;
   items: string[];
 }
+export interface ImageBox {
+  name: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** base64 RGBA PNG matching w x h exactly (the host decodes encoded images only). */
+  data: string;
+}
 export interface Page {
   texts: TextBox[];
+  images?: ImageBox[];
   list?: ListBox;
   menu?: { id: number; name: string }[];
 }
@@ -55,30 +66,31 @@ const APP_TAG: Record<string, string> = { gmail: 'MAIL', calendar: 'CAL', drive:
 const tag = (app?: string) => (app ? (APP_TAG[app] ?? app.slice(0, 5).toUpperCase()) : 'TASK');
 
 /**
- * The notch: a right-edge rail with one cell per source and its pending count.
- * The selected source (the long-press filter) is marked with > <. Counts cover the
- * whole queue, so the rail never changes when a filter is on.
+ * The notch: a right-edge rail of icon cards, one per source, with the pending count
+ * under each card. The selected source (the long-press filter) gets a double border;
+ * a source with nothing waiting is dithered gray. Counts cover the whole queue, so
+ * the rail never changes when a filter is on. Empty queue: no rail at all.
  */
-function rail(s: State): TextBox[] {
-  if (!s.pending.length) return [];
-  return RAIL_APPS.map((app, i) => {
+function rail(s: State): { texts: TextBox[]; images: ImageBox[] } {
+  if (!s.pending.length) return { texts: [], images: [] };
+  const texts: TextBox[] = [];
+  const images: ImageBox[] = [];
+  RAIL_APPS.forEach((app, i) => {
     const n = s.pending.filter((p) => p.app === app).length;
-    // Letter tags, not glyphs: the display font has almost no pictographic coverage,
-    // and on a monochrome rail two letters read faster than an icon at 60 px.
-    const t = tag(app);
     const sel = s.filter === app;
-    return {
+    const y = i * 70;
+    images.push({
       name: `rail-${app}`,
-      x: W - RAIL_W,
-      y: 4 + i * 70,
-      w: RAIL_W,
-      h: 66,
-      // Mark the selection on the count line: ">DRIVE<" is wider than the 60 px cell and wraps.
-      content: sel ? `${t}
->${n}<` : `${t}
-${n}`,
-    };
+      x: W - RAIL_W + (RAIL_W - TILE_W) / 2,
+      y,
+      w: TILE_W,
+      h: TILE_H,
+      data: TILES[i]![sel ? 'sel' : n === 0 ? 'dim' : 'on']!,
+    });
+    // h 36: containers shorter than 36 px render a truncation block instead (probed).
+    texts.push({ name: `rail-n-${app}`, x: W - RAIL_W + (RAIL_W - 28) / 2, y: y + TILE_H + 1, w: 28, h: 36, content: String(n) });
   });
+  return { texts, images };
 }
 
 function header(s: State, right = ''): TextBox {
@@ -103,8 +115,9 @@ function detailText(item: ActionItem, note?: string): string {
 
 export function render(s: State): Page {
   const page = renderRaw(s);
-  const texts = [...page.texts, ...rail(s)];
-  return { ...page, texts: texts.map((t) => ({ ...t, content: fitBytes(t.content) })) };
+  const r = rail(s);
+  const texts = [...page.texts, ...r.texts];
+  return { ...page, texts: texts.map((t) => ({ ...t, content: fitBytes(t.content) })), images: r.images };
 }
 
 function renderRaw(s: State): Page {

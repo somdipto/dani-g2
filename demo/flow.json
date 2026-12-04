@@ -9,7 +9,7 @@
   },
   {
     "expect": "brief",
-    "caption": "One cell per source: TG, MAIL, CAL, DRIVE. The number under each is how many actions wait there. 2+2+1+1 = the 6 waiting.",
+    "caption": "One icon card per source: Telegram, Gmail, Calendar, Drive. The number under each card is how many actions wait there. 2+2+1+1 = the 6 waiting.",
     "hold": 6,
     "actions": [],
     "wait": 400,
@@ -27,7 +27,7 @@
   },
   {
     "expect": "queue",
-    "caption": "Long-press the touch bar. The notch lights the next source: >TG<.",
+    "caption": "Long-press the touch bar. The notch lights the next source: the Telegram card gets a double border.",
     "hold": 4,
     "actions": [
       "long_press"
@@ -79,7 +79,7 @@
   },
   {
     "expect": "receipt",
-    "caption": "One click approves. Watch the rail when we go back: TG drops from 2 to 1.",
+    "caption": "One click approves. Watch the rail when we go back: the Telegram count drops from 2 to 1.",
     "hold": 4,
     "actions": [
       "click"
@@ -89,7 +89,7 @@
   },
   {
     "expect": "queue",
-    "caption": "TG now shows 1. The rail always adds up to what is left.",
+    "caption": "Telegram now shows 1. The rail always adds up to what is left.",
     "hold": 4,
     "actions": [
       "click"
